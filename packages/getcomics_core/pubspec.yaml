@@ -1,0 +1,22 @@
+name: getcomics_core
+description: Core search, HTML parsing, mirror resolution, DMCA handling, and segmented download engine for GetComics.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  collection: ^1.19.1
+  crypto: ^3.0.8
+  html: ^0.15.7
+  http: ^1.6.0
+  meta: ^1.19.0
+  path: ^1.9.1
+  pointycastle: ^4.0.0
+  sembast: ^3.10.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: any

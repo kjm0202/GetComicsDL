@@ -1,0 +1,115 @@
+# GetComics Downloader
+
+`getcomics.org`(`getcomics.info`)에서 키워드로 만화 게시물을 검색하고, **게시물 단위 또는 합본 내 개별 파일(Part/Vol) 단위로 선택·전체 선택**하여 고속 다운로드하는 **Flutter 데스크톱 앱(macOS / Windows 우선, Linux 지원) + 네이티브 Dart CLI** 모노레포입니다.
+
+---
+
+## 프로젝트 구조 (Dart Pub Workspace)
+
+```text
+getcomics_downloader/
+├── packages/
+│   └── getcomics_core/   # 순수 Dart 코어 (검색 API/HTML 폴백, 본문 파서, 미러 리졸버,
+│                         # DMCA 감지기, 멀티 세그먼트 Range 다운로더, 폴더 정리, Sembast DB)
+└── apps/
+    ├── getcomics_cli/    # 네이티브 CLI (search / inspect / download / queue / resume / history)
+    └── getcomics_app/    # Flutter 데스크톱 앱 (macOS / Windows / Linux)
+```
+
+---
+
+## 주요 기능
+
+- **검색 & 유연한 선택**
+  - WordPress REST API(`/wp-json/wp/v2/posts`) 기반 검색 및 페이지네이션 (API 차단 시 HTML 스크래핑 폴백 내장)
+  - 게시물 단위 3-state 체크박스 + 아코디언 펼침으로 합본/시리즈 내 개별 파일 선택·해제
+  - 현재 로드된 목록 전체 선택 / 해제 (`Cmd+A` / `Ctrl+A`)
+- **미러 자동 폴백 & DMCA 예외 처리**
+  - 우선순위: `Main Server` → `Mirror Server` → `Pixeldrain` → `MediaFire` → `MEGA` (순수 Dart `Isolate` AES-128-CTR 복호화)
+  - `404`/`410`/`451` 응답뿐만 아니라 **`200 OK` + `text/html` DMCA 삭제 페이지 트랩**까지 감지해 `.cbz` 오저장을 막고 다음 미러로 자동 전환
+  - `TeraBox`(로그인 필수) / `Zippyshare`(서비스 종료) 자동 분류 및 브라우저 열기 버튼 제공
+- **멀티 커넥션 분할 다운로드 & 이어받기**
+  - `Accept-Ranges: bytes`(`206 Partial Content`) 지원 서버에서 대용량 파일을 최대 8개 세그먼트로 병렬 다운로드
+  - 서버의 `429`/`503` 제한 감지 시 단일 스트림으로 자동 다운그레이드
+  - 세그먼트별 `.part.<idx>` 기록 및 `sembast` 로컬 DB(`state.db`) 영속화로 일시정지·재시작 후에도 정확한 `Range` 이어받기 지원
+- **폴더 정리, 중복 방지 & 완료 이력**
+  - 폴더 정리 규칙: `단일 폴더` / `검색어별` / `게시물별` / `검색어+게시물별` (macOS/Windows 금지 문자 및 경로 길이 자동 sanitize)
+  - 중복 파일 정책: `건너뛰기` / `덮어쓰기` / `번호 붙여 저장`
+- **다운로드 완료 알림**
+  - 데스크톱 앱(macOS/Windows/Linux 네이티브 알림 + 창 포커스 시 인앱 배너 선택) 및 CLI(`--notify`, `--bell`) 지원
+  - 기본값은 배치 완료 요약 알림으로 스팸 방지
+
+---
+
+## 사전 준비 (FVM)
+
+이 프로젝트는 `.fvmrc`로 **Flutter 3.50.1 / Dart 3.14.0**을 사용합니다.
+
+```bash
+fvm flutter pub get
+```
+
+---
+
+## CLI 사용법 (`apps/getcomics_cli`)
+
+```bash
+# 1. 키워드 검색
+fvm dart run apps/getcomics_cli/bin/getcomics.dart search "batman" --page 1 --limit 20
+
+# 2. 특정 게시물의 하위 파일 및 미러 상태 확인
+fvm dart run apps/getcomics_cli/bin/getcomics.dart inspect 412492
+
+# 3. 대화형 선택 다운로드 (게시물 및 2.1, 2.2 같은 하위 파일 지정 가능)
+fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --organize post --segments 4 --notify
+
+# 4. 현재 페이지 전체 다운로드
+fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
+
+# 5. 중단된 큐 확인 및 이어받기 / 완료 이력 조회
+fvm dart run apps/getcomics_cli/bin/getcomics.dart queue
+fvm dart run apps/getcomics_cli/bin/getcomics.dart resume --notify
+fvm dart run apps/getcomics_cli/bin/getcomics.dart history --search "batman"
+```
+
+### 단일 네이티브 실행 파일 빌드
+
+```bash
+fvm dart compile exe apps/getcomics_cli/bin/getcomics.dart -o build/getcomics
+./build/getcomics --help
+```
+
+---
+
+## Flutter 데스크톱 앱 실행 및 빌드 (`apps/getcomics_app`)
+
+```bash
+cd apps/getcomics_app
+
+# macOS 실행 / 빌드
+fvm flutter run -d macos
+fvm flutter build macos --release
+
+# Windows 실행 / 빌드 (Windows 환경에서 실행)
+fvm flutter run -d windows
+fvm flutter build windows --release
+
+# Linux 실행 / 빌드 (후순위 지원, Linux 환경에서 실행)
+fvm flutter run -d linux
+fvm flutter build linux --release
+```
+
+---
+
+## 테스트 실행
+
+```bash
+# 코어 패키지 단위/통합 테스트
+cd packages/getcomics_core && fvm dart test
+
+# CLI 단위 테스트
+cd apps/getcomics_cli && fvm dart test
+
+# Flutter 위젯 테스트
+cd apps/getcomics_app && fvm flutter test
+```
