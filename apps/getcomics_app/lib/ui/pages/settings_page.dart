@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart' as cupertino;
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
@@ -25,7 +26,6 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    final currentStyle = ref.watch(uiStyleProvider);
     final palette = AdaptivePalette.of(context);
 
     final orderedSupported = [
@@ -38,52 +38,54 @@ class SettingsPage extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _SectionHeader(title: 'UI 스타일 (플랫폼 네이티브 테마)'),
-        const SizedBox(height: 10),
-        AdaptiveCard(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '데스크톱 UI 툴킷',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textPrimary,
-                        decoration: TextDecoration.none,
+        if (kDebugMode) ...[
+          _SectionHeader(title: 'UI 스타일 (플랫폼 네이티브 테마)'),
+          const SizedBox(height: 10),
+          AdaptiveCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '데스크톱 UI 툴킷',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: palette.textPrimary,
+                          decoration: TextDecoration.none,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'macOS(Cupertino Native) / Windows(Fluent UI) / Linux(Yaru) 스타일을 실시간 전환할 수 있습니다',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.textSecondary,
-                        decoration: TextDecoration.none,
+                      const SizedBox(height: 2),
+                      Text(
+                        'macOS(Cupertino Native) / Windows(Fluent UI) / Linux(Yaru) 스타일을 실시간 전환할 수 있습니다',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.textSecondary,
+                          decoration: TextDecoration.none,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              AdaptiveDropdown<UiStyle>(
-                value: currentStyle,
-                options: [
-                  for (final s in UiStyle.values)
-                    AdaptiveDropdownOption(value: s, label: s.displayName),
-                ],
-                onChanged: (next) {
-                  ref.read(uiStyleProvider.notifier).setStyle(next);
-                },
-              ),
-            ],
+                const SizedBox(width: 12),
+                AdaptiveDropdown<UiStyle>(
+                  value: ref.watch(uiStyleProvider),
+                  options: [
+                    for (final s in UiStyle.values)
+                      AdaptiveDropdownOption(value: s, label: s.displayName),
+                  ],
+                  onChanged: (next) {
+                    ref.read(uiStyleProvider.notifier).setStyle(next);
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 24),
+          const SizedBox(height: 24),
+        ],
         _SectionHeader(title: '저장 경로 및 파일 정리'),
         const SizedBox(height: 10),
         AdaptiveCard(

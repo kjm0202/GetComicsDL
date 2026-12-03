@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yaru/yaru.dart' as yaru;
@@ -24,7 +25,7 @@ class GetComicsApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final style = ref.watch(uiStyleProvider);
+    final style = kDebugMode ? ref.watch(uiStyleProvider) : UiStyle.detectDefault();
     return UiStyleScope(
       style: style,
       child: switch (style) {

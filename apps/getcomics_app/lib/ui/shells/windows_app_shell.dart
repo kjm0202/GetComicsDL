@@ -1,5 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart' as fluent;
-import 'package:flutter/cupertino.dart' show DefaultCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show DefaultCupertinoLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 
