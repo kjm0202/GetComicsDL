@@ -1,37 +1,37 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:yaru/yaru.dart' as yaru;
 
-import 'ui/app_shell.dart';
+import 'ui/platform_style.dart';
+import 'ui/shells/linux_app_shell.dart';
+import 'ui/shells/macos_app_shell.dart';
+import 'ui/shells/windows_app_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isLinux) {
+    try {
+      await yaru.YaruWindowTitleBar.ensureInitialized();
+    } catch (_) {}
+  }
   runApp(const ProviderScope(child: GetComicsApp()));
 }
 
-class GetComicsApp extends StatelessWidget {
+class GetComicsApp extends ConsumerWidget {
   const GetComicsApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GetComics Downloader',
-      debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      home: const AppShell(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(uiStyleProvider);
+    return UiStyleScope(
+      style: style,
+      child: switch (style) {
+        UiStyle.macos => const MacosAppShell(),
+        UiStyle.windows => const WindowsAppShell(),
+        UiStyle.linux => const LinuxAppShell(),
+      },
     );
   }
 }
