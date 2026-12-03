@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show DefaultCupertinoLocalizations;
 import 'package:fluent_ui/fluent_ui.dart' as fluent;
-import 'package:flutter/services.dart' show TextInputAction;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
@@ -85,6 +85,7 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
   @override
   void initState() {
     super.initState();
+    FocusManager.instance.addEarlyKeyEventHandler(_handleFind);
     final window = widget.window;
     if (window != null) {
       // Keep room for the caption buttons and the title bar's drag region.
@@ -95,6 +96,7 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_handleFind);
     final window = widget.window;
     if (window != null) {
       // Restore the system frame when switching shells in the debug style picker.
@@ -103,6 +105,18 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
     }
     _controller.dispose();
     super.dispose();
+  }
+
+  KeyEventResult _handleFind(KeyEvent event) {
+    const find = SingleActivator(LogicalKeyboardKey.keyF, control: true);
+    if (!find.accepts(event, HardwareKeyboard.instance) ||
+        ModalRoute.isCurrentOf(context) != true) {
+      return KeyEventResult.ignored;
+    }
+    // Handle Find before the focused text box processes editing shortcuts.
+    widget.onSelectIndex(0);
+    widget.searchFocusNode.requestFocus();
+    return KeyEventResult.handled;
   }
 
   void _submit(String text) {
