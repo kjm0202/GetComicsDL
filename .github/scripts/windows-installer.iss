@@ -1,0 +1,21 @@
+[Setup]
+AppId=kr.ven0m.getcomicsdl
+AppName=GetComicsDL
+AppVersion={#AppVersion}
+DefaultDirName={localappdata}\Programs\GetComicsDL
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+SetupIconFile=..\..\apps\getcomicsdl_app\windows\runner\resources\app_icon.ico
+UninstallDisplayIcon={app}\GetComicsDL.exe
+OutputBaseFilename={#InstallerName}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Files]
+Source: "{#Bundle}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Crt}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{userprograms}\GetComicsDL"; Filename: "{app}\GetComicsDL.exe"
