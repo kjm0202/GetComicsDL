@@ -1,7 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' as cupertino;
+import 'package:flutter/widgets.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 import '../../platform/desktop_platform.dart';
+import '../adaptive/adaptive.dart';
+import '../platform_style.dart';
 
 /// Displays a [ComicPost] with tri-state checkbox selection, mirror availability
 /// badges, completion status badge, and expandable accordion for sub-files.
@@ -32,8 +35,7 @@ class _ComicPostCardState extends State<ComicPostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final palette = AdaptivePalette.of(context);
     final post = widget.post;
 
     final completedCount = post.items
@@ -43,20 +45,20 @@ class _ComicPostCardState extends State<ComicPostCard> {
         post.items.isNotEmpty && completedCount == post.items.length;
     final partialCompleted = completedCount > 0 && !allCompleted;
 
-    return Card(
+    return AdaptiveCard(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: widget.onTogglePost,
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Checkbox(
+                  AdaptiveCheckbox(
                     tristate: true,
                     value: widget.selectionState,
                     onChanged: (_) => widget.onTogglePost(),
@@ -74,15 +76,17 @@ class _ComicPostCardState extends State<ComicPostCard> {
                             Expanded(
                               child: Text(
                                 post.title,
-                                style: theme.textTheme.titleMedium?.copyWith(
+                                style: TextStyle(
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
+                                  color: palette.textPrimary,
+                                  decoration: TextDecoration.none,
                                 ),
                               ),
                             ),
-                            IconButton(
+                            AdaptiveIconButton(
                               tooltip: '브라우저에서 게시물 열기',
-                              icon: const Icon(Icons.open_in_new, size: 18),
-                              visualDensity: VisualDensity.compact,
+                              icon: cupertino.CupertinoIcons.arrow_up_right_square,
                               onPressed: () =>
                                   DesktopPlatform.openExternalUrl(post.url),
                             ),
@@ -94,22 +98,29 @@ class _ComicPostCardState extends State<ComicPostCard> {
                           runSpacing: 4,
                           children: [
                             if (post.year != null)
-                              _MetaChip(label: post.year!, icon: Icons.calendar_today),
+                              _MetaChip(
+                                label: post.year!,
+                                icon: cupertino.CupertinoIcons.calendar,
+                              ),
                             if (post.sizeLabel != null)
-                              _MetaChip(label: post.sizeLabel!, icon: Icons.sd_storage),
+                              _MetaChip(
+                                label: post.sizeLabel!,
+                                icon: cupertino.CupertinoIcons.tray_full,
+                              ),
                             _MetaChip(
                               label: '파일 ${post.items.length}개',
-                              icon: Icons.folder_zip,
+                              icon: cupertino.CupertinoIcons.doc_on_doc,
                             ),
                             if (allCompleted)
                               _StatusBadge(
                                 label: '다운로드 완료',
-                                color: Colors.green.shade700,
+                                color: palette.success,
                               )
                             else if (partialCompleted)
                               _StatusBadge(
-                                label: '일부 완료 ($completedCount/${post.items.length})',
-                                color: Colors.teal.shade700,
+                                label:
+                                    '일부 완료 ($completedCount/${post.items.length})',
+                                color: const Color(0xFF00897B),
                               ),
                           ],
                         ),
@@ -121,7 +132,7 @@ class _ComicPostCardState extends State<ComicPostCard> {
                             if (!post.hasAnySupportedMirror)
                               _StatusBadge(
                                 label: '자동 미러 없음 (브라우저/로그인 필요)',
-                                color: scheme.error,
+                                color: palette.error,
                               )
                             else
                               for (final host in post.availableHosts)
@@ -132,12 +143,12 @@ class _ComicPostCardState extends State<ComicPostCard> {
                     ),
                   ),
                   if (post.items.isNotEmpty)
-                    IconButton(
+                    AdaptiveIconButton(
                       key: ValueKey('expand_post_${post.id}'),
                       tooltip: _expanded ? '파일 목록 접기' : '개별 파일 선택 펼치기',
-                      icon: Icon(
-                        _expanded ? Icons.expand_less : Icons.expand_more,
-                      ),
+                      icon: _expanded
+                          ? cupertino.CupertinoIcons.chevron_up
+                          : cupertino.CupertinoIcons.chevron_down,
                       onPressed: () => setState(() => _expanded = !_expanded),
                     ),
                 ],
@@ -145,9 +156,9 @@ class _ComicPostCardState extends State<ComicPostCard> {
             ),
           ),
           if (_expanded && post.items.isNotEmpty) ...[
-            const Divider(height: 1),
+            const AdaptiveDivider(),
             Container(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+              color: palette.surfaceVariant.withValues(alpha: 0.45),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
                 children: [
@@ -184,23 +195,29 @@ class _SubItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
+    final palette = AdaptivePalette.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onToggle,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            const SizedBox(width: 28),
-            Checkbox(
+            const SizedBox(width: 24),
+            AdaptiveCheckbox(
               key: ValueKey('item_checkbox_${item.itemKey}'),
               value: selected,
               onChanged: (_) => onToggle(),
             ),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
                 item.label,
-                style: theme.textTheme.bodyMedium,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: palette.textPrimary,
+                  decoration: TextDecoration.none,
+                ),
               ),
             ),
             if (item.sizeLabel != null)
@@ -208,8 +225,10 @@ class _SubItemRow extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: Text(
                   item.sizeLabel!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textSecondary,
+                    decoration: TextDecoration.none,
                   ),
                 ),
               ),
@@ -218,7 +237,7 @@ class _SubItemRow extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: _StatusBadge(
                   label: '완료됨',
-                  color: Colors.green.shade700,
+                  color: palette.success,
                 ),
               ),
             Wrap(
@@ -242,21 +261,24 @@ class _Thumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = AdaptivePalette.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: Container(
         width: 58,
         height: 84,
-        color: scheme.surfaceContainerHighest,
+        color: palette.surfaceVariant,
         child: url == null || url!.isEmpty
-            ? Icon(Icons.menu_book, color: scheme.onSurfaceVariant)
+            ? Icon(
+                cupertino.CupertinoIcons.book,
+                color: palette.textSecondary,
+              )
             : Image.network(
                 url!,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Icon(
-                  Icons.broken_image_outlined,
-                  color: scheme.onSurfaceVariant,
+                  cupertino.CupertinoIcons.photo,
+                  color: palette.textSecondary,
                 ),
               ),
       ),
@@ -272,23 +294,24 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = AdaptivePalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: scheme.secondaryContainer.withValues(alpha: 0.6),
+        color: palette.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: scheme.onSecondaryContainer),
+          Icon(icon, size: 12, color: palette.textSecondary),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 11,
-              color: scheme.onSecondaryContainer,
+              color: palette.textSecondary,
+              decoration: TextDecoration.none,
             ),
           ),
         ],
@@ -318,6 +341,7 @@ class _StatusBadge extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,
+          decoration: TextDecoration.none,
         ),
       ),
     );
@@ -332,7 +356,7 @@ class _MirrorChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = AdaptivePalette.of(context);
     final isSupported = host == MirrorHost.mainServer ||
         host == MirrorHost.mirrorServer ||
         host == MirrorHost.pixeldrain ||
@@ -342,8 +366,8 @@ class _MirrorChip extends StatelessWidget {
     final isDead = host == MirrorHost.zippyshare;
 
     final color = isDead
-        ? scheme.outline
-        : (isSupported ? scheme.primary : Colors.orange.shade800);
+        ? palette.textSecondary
+        : (isSupported ? palette.primary : palette.warning);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -360,7 +384,7 @@ class _MirrorChip extends StatelessWidget {
           fontSize: compact ? 10 : 11,
           fontWeight: FontWeight.w500,
           color: color,
-          decoration: isDead ? TextDecoration.lineThrough : null,
+          decoration: isDead ? TextDecoration.lineThrough : TextDecoration.none,
         ),
       ),
     );

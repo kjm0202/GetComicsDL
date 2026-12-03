@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' as cupertino;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 import '../../platform/desktop_platform.dart';
 import '../../state/core_providers.dart';
+import '../adaptive/adaptive.dart';
 import '../formatters.dart';
+import '../platform_style.dart';
 
 enum _QueueFilter { all, active, queued, completed, failed }
 
@@ -23,7 +26,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
     final tasksAsync = ref.watch(tasksProvider);
     final manager = ref.watch(downloadManagerProvider);
     final tasks = tasksAsync.value ?? manager.tasks;
-    final theme = Theme.of(context);
+    final palette = AdaptivePalette.of(context);
 
     final filtered = tasks.where((t) {
       return switch (_filter) {
@@ -52,7 +55,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: theme.dividerColor),
+              bottom: BorderSide(color: palette.divider),
             ),
           ),
           child: Column(
@@ -62,26 +65,29 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                 children: [
                   Text(
                     '다운로드 큐 (${tasks.length})',
-                    style: theme.textTheme.titleMedium?.copyWith(
+                    style: TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                   const Spacer(),
                   if (activeCount > 0)
-                    IconButton(
+                    AdaptiveIconButton(
                       tooltip: '모두 일시정지',
-                      icon: const Icon(Icons.pause_circle_outline, size: 20),
+                      icon: cupertino.CupertinoIcons.pause_circle,
                       onPressed: manager.pauseAll,
                     ),
                   if (pausedCount > 0)
-                    IconButton(
+                    AdaptiveIconButton(
                       tooltip: '모두 재개',
-                      icon: const Icon(Icons.play_circle_outline, size: 20),
+                      icon: cupertino.CupertinoIcons.play_circle,
                       onPressed: manager.resumeAll,
                     ),
-                  IconButton(
+                  AdaptiveIconButton(
                     tooltip: '완료/건너뜀/취소 정리',
-                    icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                    icon: cupertino.CupertinoIcons.trash,
                     onPressed: manager.clearCompleted,
                   ),
                 ],
@@ -91,35 +97,38 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _FilterChip(
+                    AdaptiveFilterChip(
                       label: '전체',
                       selected: _filter == _QueueFilter.all,
                       onTap: () => setState(() => _filter = _QueueFilter.all),
                     ),
                     const SizedBox(width: 6),
-                    _FilterChip(
+                    AdaptiveFilterChip(
                       label: '진행 중 ($activeCount)',
                       selected: _filter == _QueueFilter.active,
-                      onTap: () => setState(() => _filter = _QueueFilter.active),
+                      onTap: () =>
+                          setState(() => _filter = _QueueFilter.active),
                     ),
                     const SizedBox(width: 6),
-                    _FilterChip(
+                    AdaptiveFilterChip(
                       label: '대기/정지',
                       selected: _filter == _QueueFilter.queued,
-                      onTap: () => setState(() => _filter = _QueueFilter.queued),
+                      onTap: () =>
+                          setState(() => _filter = _QueueFilter.queued),
                     ),
                     const SizedBox(width: 6),
-                    _FilterChip(
+                    AdaptiveFilterChip(
                       label: '완료',
                       selected: _filter == _QueueFilter.completed,
                       onTap: () =>
                           setState(() => _filter = _QueueFilter.completed),
                     ),
                     const SizedBox(width: 6),
-                    _FilterChip(
+                    AdaptiveFilterChip(
                       label: '실패/DMCA ($failedCount)',
                       selected: _filter == _QueueFilter.failed,
-                      onTap: () => setState(() => _filter = _QueueFilter.failed),
+                      onTap: () =>
+                          setState(() => _filter = _QueueFilter.failed),
                     ),
                   ],
                 ),
@@ -132,8 +141,10 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
               ? Center(
                   child: Text(
                     '해당 상태의 다운로드가 없습니다.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: palette.textSecondary,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 )
@@ -155,28 +166,6 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label, style: const TextStyle(fontSize: 12)),
-      selected: selected,
-      visualDensity: VisualDensity.compact,
-      onSelected: (_) => onTap(),
-    );
-  }
-}
-
 class _DownloadTaskTile extends StatelessWidget {
   const _DownloadTaskTile({
     required this.task,
@@ -194,215 +183,258 @@ class _DownloadTaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final statusColor = UiFormatters.statusColor(task.status, scheme);
+    final palette = AdaptivePalette.of(context);
+    final statusColor = UiFormatters.statusColor(task.status, palette);
     final displayName = task.resolvedFileName ?? task.itemLabel;
     final progress = task.progress;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return AdaptiveCard(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  UiFormatters.statusLabel(task),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: statusColor,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (task.status == DownloadStatus.downloading ||
+              task.status == DownloadStatus.paused ||
+              task.status == DownloadStatus.resolving) ...[
+            AdaptiveProgressBar(value: progress),
+            const SizedBox(height: 5),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    displayName,
+                    '${UiFormatters.formatBytes(task.downloadedBytes)} / ${UiFormatters.formatBytes(task.totalBytes)}'
+                    '${progress != null ? " (${(progress * 100).toStringAsFixed(1)}%)" : ""}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    UiFormatters.statusLabel(task),
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            if (task.status == DownloadStatus.downloading ||
-                task.status == DownloadStatus.paused ||
-                task.status == DownloadStatus.resolving) ...[
-              LinearProgressIndicator(value: progress),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(
+                if (task.status == DownloadStatus.downloading) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
                     child: Text(
-                      '${UiFormatters.formatBytes(task.downloadedBytes)} / ${UiFormatters.formatBytes(task.totalBytes)}'
-                      '${progress != null ? " (${(progress * 100).toStringAsFixed(1)}%)" : ""}',
+                      '${UiFormatters.formatSpeed(task.bytesPerSecond)}'
+                      '${task.estimatedRemaining != null ? " · ${UiFormatters.formatEta(task.estimatedRemaining)}" : ""}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                  if (task.status == DownloadStatus.downloading) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        '${UiFormatters.formatSpeed(task.bytesPerSecond)}'
-                        '${task.estimatedRemaining != null ? " · ${UiFormatters.formatEta(task.estimatedRemaining)}" : ""}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.primary,
+                        fontWeight: FontWeight.w500,
+                        decoration: TextDecoration.none,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ] else if (task.status == DownloadStatus.completed) ...[
-              Text(
-                '${UiFormatters.formatBytes(task.totalBytes ?? task.downloadedBytes)} · ${task.targetPath ?? ""}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ] else if (task.errorSummary != null) ...[
-              Text(
-                task.errorSummary!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: statusColor,
-                ),
-              ),
-            ],
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 4,
-                runSpacing: 2,
-                children: [
-                if (task.status.isActive)
-                  TextButton.icon(
-                    onPressed: onPause,
-                    icon: const Icon(Icons.pause, size: 16),
-                    label: const Text('일시정지'),
-                  ),
-                if (task.status == DownloadStatus.paused)
-                  TextButton.icon(
-                    onPressed: onResume,
-                    icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text('재개'),
-                  ),
-                if (!task.status.isTerminal)
-                  TextButton.icon(
-                    onPressed: onCancel,
-                    icon: const Icon(Icons.close, size: 16),
-                    label: const Text('취소'),
-                  ),
-                if (task.status == DownloadStatus.completed &&
-                    task.targetPath != null)
-                  TextButton.icon(
-                    onPressed: () =>
-                        DesktopPlatform.openFolderInFileManager(task.targetPath!),
-                    icon: const Icon(Icons.folder_open, size: 16),
-                    label: const Text('폴더 열기'),
-                  ),
-                if (task.status.isFailed) ...[
-                  if (task.attempts.isNotEmpty)
-                    TextButton.icon(
-                      onPressed: () => _showFailureDetailsDialog(context, task),
-                      icon: const Icon(Icons.info_outline, size: 16),
-                      label: const Text('실패 상세'),
-                    ),
-                  TextButton.icon(
-                    onPressed: () => DesktopPlatform.openExternalUrl(task.postUrl),
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: const Text('브라우저'),
-                  ),
-                  TextButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.refresh, size: 16),
-                    label: const Text('재시도'),
                   ),
                 ],
-                ],
+              ],
+            ),
+          ] else if (task.status == DownloadStatus.completed) ...[
+            Text(
+              '${UiFormatters.formatBytes(task.totalBytes ?? task.downloadedBytes)} · ${task.targetPath ?? ""}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: palette.textSecondary,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ] else if (task.errorSummary != null) ...[
+            Text(
+              task.errorSummary!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: statusColor,
+                decoration: TextDecoration.none,
               ),
             ),
           ],
-        ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              runSpacing: 2,
+              children: [
+                if (task.status.isActive)
+                  AdaptiveButton(
+                    label: '일시정지',
+                    icon: cupertino.CupertinoIcons.pause,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: onPause,
+                  ),
+                if (task.status == DownloadStatus.paused)
+                  AdaptiveButton(
+                    label: '재개',
+                    icon: cupertino.CupertinoIcons.play,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: onResume,
+                  ),
+                if (!task.status.isTerminal)
+                  AdaptiveButton(
+                    label: '취소',
+                    icon: cupertino.CupertinoIcons.xmark,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: onCancel,
+                  ),
+                if (task.status == DownloadStatus.completed &&
+                    task.targetPath != null)
+                  AdaptiveButton(
+                    label: '폴더 열기',
+                    icon: cupertino.CupertinoIcons.folder_open,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: () =>
+                        DesktopPlatform.openFolderInFileManager(task.targetPath!),
+                  ),
+                if (task.status.isFailed) ...[
+                  if (task.attempts.isNotEmpty)
+                    AdaptiveButton(
+                      label: '실패 상세',
+                      icon: cupertino.CupertinoIcons.info_circle,
+                      variant: AdaptiveButtonVariant.text,
+                      useNativeControl: false,
+                      onPressed: () => _showFailureDetailsDialog(context, task),
+                    ),
+                  AdaptiveButton(
+                    label: '브라우저',
+                    icon: cupertino.CupertinoIcons.arrow_up_right_square,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: () => DesktopPlatform.openExternalUrl(task.postUrl),
+                  ),
+                  AdaptiveButton(
+                    label: '재시도',
+                    icon: cupertino.CupertinoIcons.refresh,
+                    variant: AdaptiveButtonVariant.text,
+                    useNativeControl: false,
+                    onPressed: onRetry,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   void _showFailureDetailsDialog(BuildContext context, DownloadTask task) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('미러 시도 내역 — ${task.itemLabel}'),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (task.errorSummary != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      task.errorSummary!,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
+    final palette = AdaptivePalette.of(context);
+    showAdaptiveDetailDialog(
+      context,
+      title: '미러 시도 내역 — ${task.itemLabel}',
+      secondaryActionLabel: '게시물 브라우저 열기',
+      onSecondaryAction: () => DesktopPlatform.openExternalUrl(task.postUrl),
+      body: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (task.errorSummary != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  task.errorSummary!,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                    decoration: TextDecoration.none,
                   ),
-                for (final a in task.attempts)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                ),
+              ),
+            for (final a in task.attempts)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
                       a.reason.isPermanentDeletion
-                          ? Icons.gavel
-                          : Icons.warning_amber,
-                      color: Theme.of(ctx).colorScheme.error,
+                          ? cupertino.CupertinoIcons.exclamationmark_shield
+                          : cupertino.CupertinoIcons.exclamationmark_triangle,
+                      size: 18,
+                      color: palette.error,
                     ),
-                    title: Text(
-                      '${a.host.displayName} (${a.reason.name}'
-                      '${a.httpStatus != null ? " · HTTP ${a.httpStatus}" : ""})',
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${a.host.displayName} (${a.reason.name}'
+                            '${a.httpStatus != null ? " · HTTP ${a.httpStatus}" : ""})',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: palette.textPrimary,
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            a.message,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: palette.textSecondary,
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    subtitle: Text(a.message),
-                  ),
-              ],
-            ),
-          ),
+                  ],
+                ),
+              ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => DesktopPlatform.openExternalUrl(task.postUrl),
-            child: const Text('게시물 브라우저 열기'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('닫기'),
-          ),
-        ],
       ),
     );
   }

@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' as cupertino;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
 import '../../state/selection_provider.dart';
+import '../adaptive/adaptive.dart';
+import '../platform_style.dart';
+import '../shells/macos_app_shell.dart';
 import '../widgets/comic_post_card.dart';
 import '../widgets/download_panel.dart';
 
@@ -55,11 +59,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ref.read(selectionProvider.notifier).clear();
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${created.length}개 파일을 다운로드 큐에 추가했습니다.'),
-          duration: const Duration(seconds: 2),
-        ),
+      showAdaptiveBanner(
+        context,
+        title: '다운로드 큐 추가',
+        message: '${created.length}개 파일을 다운로드 큐에 추가했습니다.',
+        duration: const Duration(seconds: 2),
       );
     }
   }
@@ -70,6 +74,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final selection = ref.watch(selectionProvider);
     final completedKeys = ref.watch(completedItemKeysProvider);
     final settings = ref.watch(settingsProvider);
+    final style = UiStyleScope.of(context);
+
+    final hasNativeWindowToolbar =
+        style == UiStyle.macos && useMacosNativeWindowToolbar;
 
     final selectedCount = SelectionNotifier.countSelectedItems(selection);
     final allLoadedSelected = searchState.posts.isNotEmpty &&
@@ -80,103 +88,34 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         );
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Top Toolbar
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-              bottom: BorderSide(color: Theme.of(context).dividerColor),
-            ),
+        if (!hasNativeWindowToolbar)
+          _FullWidthSearchHeader(
+            controller: _controller,
+            focusNode: widget.searchFocusNode,
+            searchState: searchState,
+            settings: settings,
+            selectedCount: selectedCount,
+            allLoadedSelected: allLoadedSelected,
+            onTextChanged: () => setState(() {}),
+            onSearch: _runSearch,
+            onToggleSelectAll: () {
+              if (allLoadedSelected) {
+                ref.read(selectionProvider.notifier).clear();
+              } else {
+                ref
+                    .read(selectionProvider.notifier)
+                    .selectAllLoaded(searchState.posts);
+              }
+            },
+            onOrganizeChanged: (mode) {
+              ref
+                  .read(settingsProvider.notifier)
+                  .update(settings.copyWith(organizeMode: mode));
+            },
+            onDownloadSelected: _downloadSelected,
           ),
-          child: Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 340,
-                child: TextField(
-                  controller: _controller,
-                  focusNode: widget.searchFocusNode,
-                  decoration: InputDecoration(
-                    hintText: '키워드 검색 (예: Batman, Spider-Man, Saga)',
-                    prefixIcon: const Icon(Icons.search),
-                    isDense: true,
-                    border: const OutlineInputBorder(),
-                    suffixIcon: _controller.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () {
-                              _controller.clear();
-                              setState(() {});
-                            },
-                          )
-                        : null,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _runSearch(),
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: searchState.isLoading ? null : _runSearch,
-                icon: const Icon(Icons.search, size: 18),
-                label: const Text('검색'),
-              ),
-              if (searchState.posts.isNotEmpty) ...[
-                OutlinedButton.icon(
-                  onPressed: () {
-                    if (allLoadedSelected) {
-                      ref.read(selectionProvider.notifier).clear();
-                    } else {
-                      ref
-                          .read(selectionProvider.notifier)
-                          .selectAllLoaded(searchState.posts);
-                    }
-                  },
-                  icon: Icon(
-                    allLoadedSelected ? Icons.deselect : Icons.select_all,
-                    size: 18,
-                  ),
-                  label: Text(allLoadedSelected ? '선택 해제' : '전체 선택'),
-                ),
-                Text(
-                  '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-              DropdownButton<FolderOrganizeMode>(
-                value: settings.organizeMode,
-                isDense: true,
-                underline: const SizedBox.shrink(),
-                items: [
-                  for (final mode in FolderOrganizeMode.values)
-                    DropdownMenuItem(
-                      value: mode,
-                      child: Text(
-                        '정리: ${mode.displayName}',
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-                ],
-                onChanged: (mode) {
-                  if (mode != null) {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .update(settings.copyWith(organizeMode: mode));
-                  }
-                },
-              ),
-              FilledButton.tonalIcon(
-                onPressed: selectedCount > 0 ? _downloadSelected : null,
-                icon: const Icon(Icons.download, size: 18),
-                label: Text('선택 다운로드 ($selectedCount개 파일)'),
-              ),
-            ],
-          ),
-        ),
-        // Body Split View
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -185,6 +124,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 searchState: searchState,
                 selection: selection,
                 completedKeys: completedKeys,
+                hasNativeWindowToolbar: hasNativeWindowToolbar,
                 onLoadMore: () => ref.read(searchProvider.notifier).loadMore(),
               );
 
@@ -192,7 +132,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 return Row(
                   children: [
                     Expanded(flex: 62, child: resultsView),
-                    const VerticalDivider(width: 1),
+                    const AdaptiveVerticalDivider(),
                     const Expanded(flex: 38, child: DownloadPanel()),
                   ],
                 );
@@ -200,7 +140,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               return Column(
                 children: [
                   Expanded(flex: 55, child: resultsView),
-                  const Divider(height: 1),
+                  const AdaptiveDivider(),
                   const Expanded(flex: 45, child: DownloadPanel()),
                 ],
               );
@@ -212,23 +152,190 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
+class _FullWidthSearchHeader extends StatelessWidget {
+  const _FullWidthSearchHeader({
+    required this.controller,
+    required this.focusNode,
+    required this.searchState,
+    required this.settings,
+    required this.selectedCount,
+    required this.allLoadedSelected,
+    required this.onTextChanged,
+    required this.onSearch,
+    required this.onToggleSelectAll,
+    required this.onOrganizeChanged,
+    required this.onDownloadSelected,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final SearchState searchState;
+  final AppSettings settings;
+  final int selectedCount;
+  final bool allLoadedSelected;
+  final VoidCallback onTextChanged;
+  final VoidCallback onSearch;
+  final VoidCallback onToggleSelectAll;
+  final ValueChanged<FolderOrganizeMode> onOrganizeChanged;
+  final VoidCallback onDownloadSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AdaptivePalette.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.background,
+        border: Border(
+          bottom: BorderSide(color: palette.divider),
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final searchField = AdaptiveSearchField(
+            controller: controller,
+            focusNode: focusNode,
+            placeholder: '키워드 검색 (예: Batman, Spider-Man, Saga)',
+            onChanged: (_) => onTextChanged(),
+            onSubmitted: (_) => onSearch(),
+            onClear: onTextChanged,
+          );
+          final searchBtn = AdaptiveButton(
+            label: '검색',
+            icon: cupertino.CupertinoIcons.search,
+            sfSymbol: 'magnifyingglass',
+            variant: AdaptiveButtonVariant.primary,
+            onPressed: searchState.isLoading ? null : onSearch,
+          );
+          final organizeDropdown = AdaptiveDropdown<FolderOrganizeMode>(
+            value: settings.organizeMode,
+            options: [
+              for (final mode in FolderOrganizeMode.values)
+                AdaptiveDropdownOption(
+                  value: mode,
+                  label: '정리: ${mode.displayName}',
+                ),
+            ],
+            onChanged: onOrganizeChanged,
+          );
+          final downloadBtn = AdaptiveButton(
+            label: '선택 다운로드 ($selectedCount개 파일)',
+            icon: cupertino.CupertinoIcons.arrow_down_circle,
+            sfSymbol: 'arrow.down.circle',
+            variant: AdaptiveButtonVariant.tonal,
+            onPressed: selectedCount > 0 ? onDownloadSelected : null,
+          );
+
+          if (constraints.maxWidth >= 880) {
+            return Row(
+              children: [
+                Expanded(child: searchField),
+                const SizedBox(width: 8),
+                searchBtn,
+                const SizedBox(width: 12),
+                if (searchState.posts.isNotEmpty) ...[
+                  AdaptiveButton(
+                    label: allLoadedSelected ? '선택 해제' : '전체 선택',
+                    icon: allLoadedSelected
+                        ? cupertino.CupertinoIcons.clear_circled
+                        : cupertino.CupertinoIcons.checkmark_square,
+                    sfSymbol:
+                        allLoadedSelected ? 'xmark.square' : 'checkmark.square',
+                    variant: AdaptiveButtonVariant.outlined,
+                    onPressed: onToggleSelectAll,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                organizeDropdown,
+                const SizedBox(width: 8),
+                downloadBtn,
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: searchField),
+                  const SizedBox(width: 8),
+                  searchBtn,
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (searchState.posts.isNotEmpty) ...[
+                    AdaptiveButton(
+                      label: allLoadedSelected ? '선택 해제' : '전체 선택',
+                      icon: allLoadedSelected
+                          ? cupertino.CupertinoIcons.clear_circled
+                          : cupertino.CupertinoIcons.checkmark_square,
+                      sfSymbol: allLoadedSelected
+                          ? 'xmark.square'
+                          : 'checkmark.square',
+                      variant: AdaptiveButtonVariant.outlined,
+                      onPressed: onToggleSelectAll,
+                    ),
+                    Text(
+                      '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ],
+                  organizeDropdown,
+                  downloadBtn,
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _ResultsList extends ConsumerWidget {
   const _ResultsList({
     required this.searchState,
     required this.selection,
     required this.completedKeys,
+    required this.hasNativeWindowToolbar,
     required this.onLoadMore,
   });
 
   final SearchState searchState;
   final Map<int, Set<String>> selection;
   final Set<String> completedKeys;
+  final bool hasNativeWindowToolbar;
   final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AdaptivePalette.of(context);
+
     if (searchState.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: cupertino.CupertinoActivityIndicator(radius: 14),
+      );
     }
     if (searchState.error != null) {
       return Center(
@@ -236,7 +343,10 @@ class _ResultsList extends ConsumerWidget {
           padding: const EdgeInsets.all(24),
           child: Text(
             searchState.error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            style: TextStyle(
+              color: palette.error,
+              decoration: TextDecoration.none,
+            ),
           ),
         ),
       );
@@ -247,18 +357,22 @@ class _ResultsList extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.menu_book_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.outline,
+              cupertino.CupertinoIcons.book,
+              size: 52,
+              color: palette.textSecondary.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 12),
             Text(
               searchState.query.isEmpty
-                  ? '상단 검색창에 키워드를 입력해 만화를 검색하세요.'
+                  ? (hasNativeWindowToolbar
+                      ? '상단 툴바 검색창(⌘F)에 키워드를 입력해 만화를 검색하세요.'
+                      : '상단 검색창에 키워드를 입력해 만화를 검색하세요.')
                   : '"${searchState.query}"에 대한 검색 결과가 없습니다.',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              style: TextStyle(
+                fontSize: 14,
+                color: palette.textSecondary,
+                decoration: TextDecoration.none,
+              ),
             ),
           ],
         ),
@@ -277,13 +391,14 @@ class _ResultsList extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Center(
               child: searchState.isLoadingMore
-                  ? const CircularProgressIndicator()
-                  : OutlinedButton.icon(
+                  ? const cupertino.CupertinoActivityIndicator()
+                  : AdaptiveButton(
+                      label:
+                          '더 불러오기 (${searchState.page}/${searchState.totalPages} 페이지)',
+                      icon: cupertino.CupertinoIcons.chevron_down,
+                      variant: AdaptiveButtonVariant.outlined,
+                      useNativeControl: false,
                       onPressed: onLoadMore,
-                      icon: const Icon(Icons.expand_more),
-                      label: Text(
-                        '더 불러오기 (${searchState.page}/${searchState.totalPages} 페이지)',
-                      ),
                     ),
             ),
           );
