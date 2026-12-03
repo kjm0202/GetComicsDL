@@ -120,3 +120,27 @@ final completedItemKeysProvider = Provider<Set<String>>((ref) {
   final entries = ref.watch(historyProvider);
   return {for (final e in entries) e.itemKey};
 });
+
+class HistoryFilterNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setFilter(String query) => state = query;
+
+  void clear() => state = '';
+}
+
+final historyFilterProvider = NotifierProvider<HistoryFilterNotifier, String>(
+  HistoryFilterNotifier.new,
+);
+
+class SelectedTabNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void select(int index) => state = index;
+}
+
+final selectedTabProvider = NotifierProvider<SelectedTabNotifier, int>(
+  SelectedTabNotifier.new,
+);

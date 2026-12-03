@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 import 'package:intl/intl.dart';
+
+import 'platform_style.dart';
 
 class UiFormatters {
   static final _dateFormat = DateFormat('yyyy-MM-dd HH:mm');
@@ -53,17 +55,17 @@ class UiFormatters {
     };
   }
 
-  static Color statusColor(DownloadStatus status, ColorScheme scheme) {
+  static Color statusColor(DownloadStatus status, AdaptivePalette palette) {
     return switch (status) {
-      DownloadStatus.downloading || DownloadStatus.resolving => scheme.primary,
-      DownloadStatus.queued => scheme.secondary,
-      DownloadStatus.paused => Colors.amber.shade700,
-      DownloadStatus.completed => Colors.green.shade700,
-      DownloadStatus.skippedDuplicate => Colors.teal.shade600,
-      DownloadStatus.failedDmca => scheme.error,
-      DownloadStatus.failedBrowserRequired => Colors.deepOrange.shade700,
-      DownloadStatus.failedRetryable => scheme.error,
-      DownloadStatus.cancelled => scheme.outline,
+      DownloadStatus.downloading || DownloadStatus.resolving => palette.primary,
+      DownloadStatus.queued => palette.textSecondary,
+      DownloadStatus.paused => palette.warning,
+      DownloadStatus.completed => palette.success,
+      DownloadStatus.skippedDuplicate => const Color(0xFF00897B),
+      DownloadStatus.failedDmca => palette.error,
+      DownloadStatus.failedBrowserRequired => palette.warning,
+      DownloadStatus.failedRetryable => palette.error,
+      DownloadStatus.cancelled => palette.textSecondary,
     };
   }
 }
