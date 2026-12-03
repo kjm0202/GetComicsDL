@@ -42,13 +42,15 @@ getcomics_downloader/
 
 ---
 
-## 사전 준비 (FVM)
+## 사전 준비
 
-이 프로젝트는 `.fvmrc`로 **Flutter 3.50.1 / Dart 3.14.0**을 사용합니다.
+릴리스 빌드에 사용하는 Flutter SDK 버전은 [`.fvmrc`](.fvmrc)에 지정되어 있습니다. Flutter SDK를 설치한 뒤 저장소 루트에서 워크스페이스 의존성을 설치하세요.
 
 ```bash
-fvm flutter pub get
+flutter pub get
 ```
+
+**FVM 사용은 선택 사항입니다.** FVM을 사용한다면 먼저 저장소 루트에서 `fvm install`을 실행하세요. 위 명령과 이후 예제에서 `flutter`는 `fvm flutter`로, `dart`는 `fvm dart`로 실행하세요.
 
 ---
 
@@ -56,33 +58,33 @@ fvm flutter pub get
 
 ```bash
 # 1. 키워드 검색
-fvm dart run apps/getcomics_cli/bin/getcomics.dart search "batman" --page 1 --limit 20
+dart run apps/getcomics_cli/bin/getcomics.dart search "batman" --page 1 --limit 20
 
 # 2. 특정 게시물의 하위 파일 및 미러 상태 확인
-fvm dart run apps/getcomics_cli/bin/getcomics.dart inspect 412492
+dart run apps/getcomics_cli/bin/getcomics.dart inspect 412492
 
 # 3. 대화형 선택 다운로드 (게시물 및 2.1, 2.2 같은 하위 파일 지정 가능)
-fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --organize post --segments 4 --notify
+dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --organize post --segments 4 --notify
 
 # 4. 현재 페이지 전체 다운로드
-fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
+dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
 
 # 5. 검색 결과 전체 페이지 자동 배치 다운로드 (예: "venom" 수백 권 일괄 다운로드)
-fvm dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --organize query-post --concurrency 3 --segments 4
+dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --organize query-post --concurrency 3 --segments 4
 # 또는 다운로드 전 대상 개수만 미리 집계 (--dry-run) / 페이지 수 제한 (--max-pages)
-fvm dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --dry-run
-fvm dart run apps/getcomics_cli/bin/getcomics.dart download "venom" --all-pages --max-pages 10
+dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --dry-run
+dart run apps/getcomics_cli/bin/getcomics.dart download "venom" --all-pages --max-pages 10
 
 # 6. 중단된 큐 확인 및 이어받기 / 완료 이력 조회
-fvm dart run apps/getcomics_cli/bin/getcomics.dart queue
-fvm dart run apps/getcomics_cli/bin/getcomics.dart resume --notify
-fvm dart run apps/getcomics_cli/bin/getcomics.dart history --search "batman"
+dart run apps/getcomics_cli/bin/getcomics.dart queue
+dart run apps/getcomics_cli/bin/getcomics.dart resume --notify
+dart run apps/getcomics_cli/bin/getcomics.dart history --search "batman"
 ```
 
 ### 단일 네이티브 실행 파일 빌드
 
 ```bash
-fvm dart compile exe apps/getcomics_cli/bin/getcomics.dart -o build/getcomics
+dart compile exe apps/getcomics_cli/bin/getcomics.dart -o build/getcomics
 ./build/getcomics --help
 ```
 
@@ -94,16 +96,16 @@ fvm dart compile exe apps/getcomics_cli/bin/getcomics.dart -o build/getcomics
 cd apps/getcomics_app
 
 # macOS 실행 / 빌드
-fvm flutter run -d macos
-fvm flutter build macos --release
+flutter run -d macos
+flutter build macos --release
 
 # Windows 실행 / 빌드 (Windows 환경에서 실행)
-fvm flutter run -d windows
-fvm flutter build windows --release
+flutter run -d windows
+flutter build windows --release
 
 # Linux 실행 / 빌드 (후순위 지원, Linux 환경에서 실행)
-fvm flutter run -d linux
-fvm flutter build linux --release
+flutter run -d linux
+flutter build linux --release
 ```
 
 ---
@@ -112,11 +114,11 @@ fvm flutter build linux --release
 
 ```bash
 # 코어 패키지 단위/통합 테스트
-cd packages/getcomics_core && fvm dart test
+cd packages/getcomics_core && dart test
 
 # CLI 단위 테스트
-cd apps/getcomics_cli && fvm dart test
+cd apps/getcomics_cli && dart test
 
 # Flutter 위젯 테스트
-cd apps/getcomics_app && fvm flutter test
+cd apps/getcomics_app && flutter test
 ```
