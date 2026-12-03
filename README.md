@@ -110,6 +110,14 @@ flutter build linux --release
 
 ---
 
+## 데스크톱 릴리스 빌드
+
+GitHub Actions의 **Desktop release builds**에서 **Run workflow**를 선택하거나, 앱 버전에 맞는 태그(예: `v0.1.0`)를 푸시하면 세 OS의 러너가 같은 커밋을 빌드합니다. SDK는 `.fvmrc`, 패키지는 루트 `pubspec.lock`으로 고정합니다. macOS 사이드바 수정은 [PR #221](https://github.com/gunumdogdu/cupertino_native_better/pull/221)의 커밋을 사용합니다.
+
+각 러너는 코어·CLI·위젯 테스트를 통과한 뒤 배포 파일을 만듭니다. 실행 결과의 **Artifacts**에서 macOS 앱 ZIP, Windows x64 앱 ZIP, Linux x64 번들 tar.gz를 받을 수 있습니다. 이 워크플로는 빌드 산출물을 보관하며, 공개 릴리스 게시와 배포용 인증서 서명·macOS 공증은 별도 단계입니다.
+
+---
+
 ## 테스트 실행
 
 ```bash
