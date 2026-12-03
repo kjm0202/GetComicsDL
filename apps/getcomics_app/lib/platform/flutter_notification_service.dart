@@ -37,8 +37,8 @@ class FlutterNotificationService implements NotificationService {
           defaultPresentSound: true,
         ),
         windows: WindowsInitializationSettings(
-          appName: 'GetComics Downloader',
-          appUserModelId: 'com.getcomicsdownloader.app',
+          appName: 'GetComicsDL',
+          appUserModelId: 'kr.ven0m.getcomicsdl',
           guid: 'a8e9c7d1-4f2b-4d9a-9c31-6e2b7a1f8c42',
         ),
         linux: LinuxInitializationSettings(

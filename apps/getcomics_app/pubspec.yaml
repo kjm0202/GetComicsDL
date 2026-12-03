@@ -1,5 +1,5 @@
-name: getcomics_app
-description: "GetComics Desktop Downloader (macOS, Windows, Linux)"
+name: getcomicsdl
+description: "GetComicsDL (macOS, Windows, Linux)"
 publish_to: 'none'
 version: 0.1.0+1
 resolution: workspace

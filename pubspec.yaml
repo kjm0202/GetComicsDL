@@ -1,4 +1,4 @@
-name: getcomics_downloader_workspace
+name: getcomicsdl_workspace
 publish_to: none
 environment:
   sdk: ^3.14.0

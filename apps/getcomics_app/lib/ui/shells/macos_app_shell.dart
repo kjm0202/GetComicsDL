@@ -106,7 +106,7 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
     });
 
     return cupertino.CupertinoApp(
-      title: 'GetComics Downloader',
+      title: 'GetComicsDL',
       debugShowCheckedModeBanner: false,
       navigatorObservers: [cn.CNTabBarRouteObserver()],
       localizationsDelegates: const [
@@ -413,7 +413,7 @@ class _MacosWindowToolbar extends ConsumerWidget {
 
     return const cn.CNToolbar(
       title: '설정',
-      subtitle: 'GetComics Downloader',
+      subtitle: 'GetComicsDL',
       style: cn.CNToolbarStyle.unified,
       items: [
         cn.CNToolbarSidebarToggle(),

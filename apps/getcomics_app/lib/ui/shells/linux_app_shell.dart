@@ -14,7 +14,7 @@ class LinuxAppShell extends StatelessWidget {
     return yaru.YaruTheme(
       builder: (context, yaruTheme, child) {
         return MaterialApp(
-          title: 'GetComics Downloader',
+          title: 'GetComicsDL',
           debugShowCheckedModeBanner: false,
           themeMode: ThemeMode.system,
           theme: yaruTheme.theme,
@@ -72,7 +72,7 @@ class LinuxAppShell extends StatelessWidget {
               if (Platform.isLinux) {
                 return Scaffold(
                   appBar: const yaru.YaruWindowTitleBar(
-                    title: Text('GetComics Downloader'),
+                    title: Text('GetComicsDL'),
                   ),
                   body: body,
                 );

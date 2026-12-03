@@ -1,4 +1,4 @@
-# GetComics Downloader
+# GetComicsDL
 
 `getcomics.org`(`getcomics.info`)에서 키워드로 만화 게시물을 검색하고, **게시물 단위 또는 합본 내 개별 파일(Part/Vol) 단위로 선택·전체 선택**하여 고속 다운로드하는 **Flutter 데스크톱 앱(macOS / Windows 우선, Linux 지원) + 네이티브 Dart CLI** 모노레포입니다.
 
@@ -7,7 +7,7 @@
 ## 프로젝트 구조 (Dart Pub Workspace)
 
 ```text
-getcomics_downloader/
+GetComicsDL/
 ├── packages/
 │   └── getcomics_core/   # 순수 Dart 코어 (검색 API/HTML 폴백, 본문 파서, 미러 리졸버,
 │                         # DMCA 감지기, 멀티 세그먼트 Range 다운로더, 폴더 정리, Sembast DB)

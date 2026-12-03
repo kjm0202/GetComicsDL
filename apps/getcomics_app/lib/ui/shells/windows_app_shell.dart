@@ -12,7 +12,7 @@ class WindowsAppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return fluent.FluentApp(
-      title: 'GetComics Downloader',
+      title: 'GetComicsDL',
       debugShowCheckedModeBanner: false,
       themeMode: fluent.ThemeMode.system,
       theme: fluent.FluentThemeData(
@@ -38,7 +38,7 @@ class WindowsAppShell extends StatelessWidget {
         }) {
           return fluent.NavigationView(
             titleBar: const fluent.TitleBar(
-              title: Text('GetComics Downloader'),
+              title: Text('GetComicsDL'),
             ),
             pane: fluent.NavigationPane(
               selected: selectedIndex,

@@ -62,7 +62,7 @@ class ProcessOsNotificationService implements NotificationService {
 \$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
 \$xml.LoadXml('<toast><visual><binding template="ToastText02"><text id="1">$titleXml</text><text id="2">$bodyXml</text></binding></visual></toast>')
 \$toast = [Windows.UI.Notifications.ToastNotification]::new(\$xml)
-[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('GetComics Downloader').Show(\$toast)
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('GetComicsDL').Show(\$toast)
 ''';
         await Process.run(
           'powershell',

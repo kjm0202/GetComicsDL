@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=GetComicsDL
+Exec=@BINARY_NAME@
+Icon=@APPLICATION_ID@
+Categories=Network;
+Terminal=false

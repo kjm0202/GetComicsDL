@@ -1,4 +1,4 @@
-# getcomics_app
+# GetComicsDL
 
 GetComicsDL의 macOS, Windows, Linux용 Flutter 데스크톱 앱입니다.
 

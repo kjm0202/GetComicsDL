@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:getcomics_app/main.dart';
-import 'package:getcomics_app/state/core_providers.dart';
-import 'package:getcomics_app/ui/adaptive/adaptive.dart';
-import 'package:getcomics_app/ui/platform_style.dart';
+import 'package:getcomicsdl/main.dart';
+import 'package:getcomicsdl/state/core_providers.dart';
+import 'package:getcomicsdl/ui/adaptive/adaptive.dart';
+import 'package:getcomicsdl/ui/platform_style.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 class _FakeDataSource implements GetComicsDataSource {

@@ -335,7 +335,7 @@ class SettingsPage extends ConsumerWidget {
                   onPressed: () {
                     ref.read(notificationServiceProvider).showEvent(
                           DownloadNotificationEvent(
-                            title: 'GetComics Downloader 테스트 알림',
+                            title: 'GetComicsDL 테스트 알림',
                             body: '다운로드 완료 OS 알림이 정상 작동합니다.',
                             targetDirectory: settings.downloadDirectory,
                             playSound: settings.notificationSound,

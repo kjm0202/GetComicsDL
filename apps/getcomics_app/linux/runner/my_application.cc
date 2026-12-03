@@ -33,9 +33,15 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "getcomics_app");
+  gtk_window_set_title(window, "GetComicsDL");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Include the bundle's icon theme when running outside a system installation.
+  g_autofree gchar* icon_theme_path = g_build_filename(
+      fl_dart_project_get_assets_path(project), "..", "..", "share", "icons",
+      nullptr);
+  gtk_icon_theme_append_search_path(gtk_icon_theme_get_default(), icon_theme_path);
+  gtk_window_set_icon_name(window, APPLICATION_ID);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
