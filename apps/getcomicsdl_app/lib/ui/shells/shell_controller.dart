@@ -32,6 +32,7 @@ class AppShellCoordinator extends ConsumerStatefulWidget {
     required ValueChanged<int> onSelectIndex,
     required int activeCount,
     required List<Widget> pages,
+    required FocusNode searchFocusNode,
   }) builder;
 
   @override
@@ -161,6 +162,7 @@ class _AppShellCoordinatorState extends ConsumerState<AppShellCoordinator>
                 ref.read(selectedTabProvider.notifier).select(idx),
             activeCount: activeCount,
             pages: pages,
+            searchFocusNode: _searchFocusNode,
           ),
         ),
       ),

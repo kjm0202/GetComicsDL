@@ -26,6 +26,7 @@ dependencies:
   material_ui: ^1.12.0
   path: ^1.9.1
   url_launcher: ^6.3.3
+  window_manager: ^0.5.2
   yaru: ^12.0.0
 
 dev_dependencies:
@@ -35,3 +36,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/app_icon.png

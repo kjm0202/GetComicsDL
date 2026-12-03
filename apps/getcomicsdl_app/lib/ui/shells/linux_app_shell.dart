@@ -26,6 +26,7 @@ class LinuxAppShell extends StatelessWidget {
               required onSelectIndex,
               required activeCount,
               required pages,
+              required searchFocusNode,
             }) {
               final body = Row(
                 children: [

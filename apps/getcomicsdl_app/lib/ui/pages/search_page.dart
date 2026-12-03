@@ -39,10 +39,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _runSearch() {
-    final q = _controller.text.trim();
-    if (q.isEmpty) return;
-    ref.read(selectionProvider.notifier).clear();
-    ref.read(searchProvider.notifier).search(q);
+    ref.read(searchProvider.notifier).search(_controller.text);
   }
 
   Future<void> _downloadSelected() async {
@@ -284,86 +281,59 @@ class _FullWidthSearchHeader extends StatelessWidget {
                 : null,
           );
 
-          if (constraints.maxWidth >= 1020) {
-            return Row(
-              children: [
-                Expanded(child: searchField),
-                const SizedBox(width: 8),
-                searchBtn,
-                const SizedBox(width: 12),
-                if (searchState.posts.isNotEmpty) ...[
-                  AdaptiveButton(
-                    label: allLoadedSelected ? '선택 해제' : '전체 선택',
-                    icon: allLoadedSelected
-                        ? cupertino.CupertinoIcons.clear_circled
-                        : cupertino.CupertinoIcons.checkmark_square,
-                    sfSymbol:
-                        allLoadedSelected ? 'xmark.square' : 'checkmark.square',
-                    variant: AdaptiveButtonVariant.outlined,
-                    onPressed: onToggleSelectAll,
+          final actions = Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (searchState.posts.isNotEmpty) ...[
+                AdaptiveButton(
+                  label: allLoadedSelected ? '선택 해제' : '전체 선택',
+                  icon: allLoadedSelected
+                      ? cupertino.CupertinoIcons.clear_circled
+                      : cupertino.CupertinoIcons.checkmark_square,
+                  sfSymbol: allLoadedSelected ? 'xmark.square' : 'checkmark.square',
+                  variant: AdaptiveButtonVariant.outlined,
+                  onPressed: onToggleSelectAll,
+                ),
+                Text(
+                  '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textSecondary,
+                    decoration: TextDecoration.none,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: palette.textSecondary,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                organizeDropdown,
-                const SizedBox(width: 8),
-                downloadBtn,
-                const SizedBox(width: 8),
-                batchBtn,
+                ),
               ],
-            );
+              organizeDropdown,
+              downloadBtn,
+              batchBtn,
+            ],
+          );
+
+          if (UiStyleScope.of(context) == UiStyle.windows) return actions;
+
+          final searchControls = Row(
+            children: [
+              Expanded(child: searchField),
+              const SizedBox(width: 8),
+              searchBtn,
+            ],
+          );
+          if (constraints.maxWidth >= 1020) {
+            return Row(children: [
+              Expanded(child: searchControls),
+              const SizedBox(width: 12),
+              actions,
+            ]);
           }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(child: searchField),
-                  const SizedBox(width: 8),
-                  searchBtn,
-                ],
-              ),
+              searchControls,
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (searchState.posts.isNotEmpty) ...[
-                    AdaptiveButton(
-                      label: allLoadedSelected ? '선택 해제' : '전체 선택',
-                      icon: allLoadedSelected
-                          ? cupertino.CupertinoIcons.clear_circled
-                          : cupertino.CupertinoIcons.checkmark_square,
-                      sfSymbol: allLoadedSelected
-                          ? 'xmark.square'
-                          : 'checkmark.square',
-                      variant: AdaptiveButtonVariant.outlined,
-                      onPressed: onToggleSelectAll,
-                    ),
-                    Text(
-                      '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.textSecondary,
-                        decoration: TextDecoration.none,
-                      ),
-                    ),
-                  ],
-                  organizeDropdown,
-                  downloadBtn,
-                  batchBtn,
-                ],
-              ),
+              actions,
             ],
           );
         },

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
 import 'ui/platform_style.dart';
@@ -17,20 +18,33 @@ Future<void> main() async {
       await yaru.YaruWindowTitleBar.ensureInitialized();
     } catch (_) {}
   }
-  runApp(const ProviderScope(child: GetComicsApp()));
+  if (Platform.isWindows) {
+    await windowManager.ensureInitialized();
+  }
+  runApp(
+    ProviderScope(
+      child: GetComicsApp(
+        windowsWindow: Platform.isWindows ? windowManager : null,
+      ),
+    ),
+  );
 }
 
 class GetComicsApp extends ConsumerWidget {
-  const GetComicsApp({super.key});
+  const GetComicsApp({super.key, this.windowsWindow});
+
+  final WindowManager? windowsWindow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final style = kDebugMode ? ref.watch(uiStyleProvider) : UiStyle.detectDefault();
+    final style = kDebugMode
+        ? ref.watch(uiStyleProvider)
+        : UiStyle.detectDefault();
     return UiStyleScope(
       style: style,
       child: switch (style) {
         UiStyle.macos => const MacosAppShell(),
-        UiStyle.windows => const WindowsAppShell(),
+        UiStyle.windows => WindowsAppShell(window: windowsWindow),
         UiStyle.linux => const LinuxAppShell(),
       },
     );

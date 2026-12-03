@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 import 'core_providers.dart';
+import 'selection_provider.dart';
 
 class SearchState {
   const SearchState({
@@ -57,6 +58,7 @@ class SearchNotifier extends Notifier<SearchState> {
     final query = rawQuery.trim();
     if (query.isEmpty) return;
 
+    ref.read(selectionProvider.notifier).clear();
     state = state.copyWith(
       query: query,
       isLoading: true,

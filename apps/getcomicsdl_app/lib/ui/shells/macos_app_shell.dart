@@ -127,6 +127,7 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
           required onSelectIndex,
           required activeCount,
           required pages,
+          required searchFocusNode,
         }) {
           if (_nativeSidebarEnabled && _lastActiveBadge != activeCount) {
             _lastActiveBadge = activeCount;
@@ -254,12 +255,7 @@ class _MacosWindowToolbar extends ConsumerWidget {
             placeholder: '키워드 검색 (Batman, Saga...)',
             width: 280,
             controller: comicSearchController,
-            onSubmitted: (query) {
-              final trimmed = query.trim();
-              if (trimmed.isEmpty) return;
-              ref.read(selectionProvider.notifier).clear();
-              ref.read(searchProvider.notifier).search(trimmed);
-            },
+            onSubmitted: ref.read(searchProvider.notifier).search,
           ),
           cn.CNToolbarButton(
             id: 'selectAll',
