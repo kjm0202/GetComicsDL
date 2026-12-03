@@ -8,11 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 
+import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
 import '../../state/selection_provider.dart';
 import '../adaptive/adaptive.dart';
 import '../platform_style.dart';
+import '../widgets/batch_download_dialog.dart';
 import 'shell_controller.dart';
 
 bool get useMacosNativeWindowToolbar =>
@@ -195,6 +197,8 @@ class _MacosWindowToolbar extends ConsumerWidget {
       final searchState = ref.watch(searchProvider);
       final selection = ref.watch(selectionProvider);
       final settings = ref.watch(settingsProvider);
+      final batchState = ref.watch(batchProvider);
+      final isBatchRunning = batchState?.isRunning ?? false;
       final selectedCount = SelectionNotifier.countSelectedItems(selection);
       final allLoadedSelected = searchState.posts.isNotEmpty &&
           searchState.posts.every(
@@ -311,6 +315,45 @@ class _MacosWindowToolbar extends ConsumerWidget {
                   duration: const Duration(seconds: 2),
                 );
               }
+            },
+          ),
+          cn.CNToolbarButton(
+            id: 'batchDownload',
+            label: isBatchRunning ? '배치 진행 중' : '배치 다운로드',
+            icon: const cn.CNSymbol('square.stack.3d.down.right'),
+            tooltip: '현재 검색어의 모든 페이지를 자동으로 일괄 다운로드',
+            enabled: searchState.query.isNotEmpty &&
+                searchState.posts.isNotEmpty &&
+                !isBatchRunning,
+            centered: true,
+            onPressed: () async {
+              final query = searchState.query.trim();
+              if (query.isEmpty) return;
+              final config = await showBatchDownloadDialog(
+                context,
+                query: query,
+                estimatedTotalItems: searchState.totalItems > 0
+                    ? searchState.totalItems
+                    : searchState.posts.length,
+                estimatedTotalPages:
+                    searchState.totalPages > 0 ? searchState.totalPages : 1,
+                currentSettings: settings,
+              );
+              if (config == null || !context.mounted) return;
+              unawaited(
+                ref
+                    .read(batchProvider.notifier)
+                    .startBatch(config)
+                    .catchError((Object e) {
+                  if (context.mounted) {
+                    showAdaptiveBanner(
+                      context,
+                      title: '배치 다운로드 오류',
+                      message: '$e',
+                    );
+                  }
+                }),
+              );
             },
           ),
         ],

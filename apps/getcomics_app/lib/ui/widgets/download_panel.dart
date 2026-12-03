@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 import '../../platform/desktop_platform.dart';
+import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../adaptive/adaptive.dart';
 import '../formatters.dart';
@@ -47,6 +48,13 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
     final pausedCount =
         tasks.where((t) => t.status == DownloadStatus.paused).length;
     final failedCount = tasks.where((t) => t.status.isFailed).length;
+    final retryableFailedCount =
+        tasks.where((t) => t.status == DownloadStatus.failedRetryable).length;
+    final terminalCount = tasks.where((t) => t.status.isTerminal).length;
+    final nonTerminalCount = tasks.length - terminalCount;
+    final totalSpeed = tasks
+        .where((t) => t.status == DownloadStatus.downloading)
+        .fold<double>(0.0, (sum, t) => sum + t.bytesPerSecond);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,6 +81,22 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                     ),
                   ),
                   const Spacer(),
+                  if (retryableFailedCount > 0)
+                    AdaptiveIconButton(
+                      tooltip: '실패 항목 모두 재시도 ($retryableFailedCount건)',
+                      icon: cupertino.CupertinoIcons.refresh_circled,
+                      onPressed: () async {
+                        final count = await manager.retryAllFailed();
+                        if (context.mounted && count > 0) {
+                          showAdaptiveBanner(
+                            context,
+                            title: '실패 항목 재시도',
+                            message: '$count개 항목을 다시 큐에 등록했습니다.',
+                            duration: const Duration(seconds: 2),
+                          );
+                        }
+                      },
+                    ),
                   if (activeCount > 0)
                     AdaptiveIconButton(
                       tooltip: '모두 일시정지',
@@ -85,6 +109,24 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                       icon: cupertino.CupertinoIcons.play_circle,
                       onPressed: manager.resumeAll,
                     ),
+                  if (nonTerminalCount > 0)
+                    AdaptiveIconButton(
+                      tooltip: '진행/대기 항목 모두 취소',
+                      icon: cupertino.CupertinoIcons.xmark_circle,
+                      onPressed: () async {
+                        final confirm = await showAdaptiveConfirmDialog(
+                          context,
+                          title: '다운로드 큐 전체 취소',
+                          message:
+                              '진행 중이거나 대기 중인 $nonTerminalCount개 항목을 모두 취소할까요?',
+                          confirmLabel: '모두 취소',
+                          destructive: true,
+                        );
+                        if (!confirm) return;
+                        ref.read(batchProvider.notifier).cancelBatch();
+                        await manager.cancelAllActive();
+                      },
+                    ),
                   AdaptiveIconButton(
                     tooltip: '완료/건너뜀/취소 정리',
                     icon: cupertino.CupertinoIcons.trash,
@@ -92,6 +134,36 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                   ),
                 ],
               ),
+              if (tasks.length > 1) ...[
+                const SizedBox(height: 6),
+                AdaptiveProgressBar(
+                  value: (terminalCount / tasks.length).clamp(0.0, 1.0),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text(
+                      '처리 완료 $terminalCount / ${tasks.length}건',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: palette.textSecondary,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (totalSpeed > 0)
+                      Text(
+                        UiFormatters.formatSpeed(totalSpeed),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: palette.primary,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 6),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,

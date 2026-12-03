@@ -27,3 +27,4 @@ export 'src/storage/app_state_store.dart';
 export 'src/notification/notification_service.dart';
 export 'src/download/download_manager.dart';
 export 'src/download/segmented_downloader.dart';
+export 'src/batch/batch_downloader.dart';

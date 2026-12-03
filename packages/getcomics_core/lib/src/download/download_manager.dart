@@ -16,6 +16,23 @@ import '../resolver/resolved_download.dart';
 import '../storage/app_state_store.dart';
 import 'segmented_downloader.dart';
 
+class _TaskOverrides {
+  const _TaskOverrides({
+    this.organizeMode,
+    this.downloadDirectory,
+    this.duplicatePolicy,
+  });
+
+  final FolderOrganizeMode? organizeMode;
+  final String? downloadDirectory;
+  final DuplicatePolicy? duplicatePolicy;
+
+  bool get isEmpty =>
+      organizeMode == null &&
+      downloadDirectory == null &&
+      duplicatePolicy == null;
+}
+
 /// Orchestrates queue persistence, mirror fallback, DMCA error handling,
 /// segmented downloads, duplicate skipping, and batch/per-file notifications.
 class DownloadManager {
@@ -42,6 +59,7 @@ class DownloadManager {
 
   final List<DownloadTask> _tasks = [];
   final Map<String, CancelToken> _cancelTokens = {};
+  final Map<String, _TaskOverrides> _taskOverrides = {};
   final Set<String> _runningIds = {};
   final Set<String> _batchTaskIds = {};
   final _tasksController = StreamController<List<DownloadTask>>.broadcast();
@@ -50,6 +68,10 @@ class DownloadManager {
   bool _initialized = false;
   bool _disposed = false;
   int _idSeq = 0;
+  int _batchDepth = 0;
+  Timer? _progressEmitTimer;
+  DateTime _lastProgressEmit = DateTime.fromMillisecondsSinceEpoch(0);
+  Future<void> _enqueueTail = Future<void>.value();
 
   AppSettings get settings => _settings;
   List<DownloadTask> get tasks => List<DownloadTask>.unmodifiable(_tasks);
@@ -87,6 +109,33 @@ class DownloadManager {
     _scheduleQueue();
   }
 
+  /// Suspends batch-completion notifications until matching [endBatch] is called.
+  /// Supports nested calls via reference counting.
+  void beginBatch() {
+    _batchDepth++;
+  }
+
+  /// Releases a batch hold opened with [beginBatch] and triggers a deferred
+  /// batch summary notification if all queued tasks have already settled.
+  void endBatch() {
+    if (_batchDepth == 0) {
+      throw StateError('beginBatch/endBatch 불균형');
+    }
+    _batchDepth--;
+    if (_batchDepth == 0) {
+      _maybeNotifyBatchFinished();
+    }
+  }
+
+  Future<T> _serializeEnqueue<T>(Future<T> Function() operation) {
+    final result = _enqueueTail.then((_) => operation());
+    _enqueueTail = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return result;
+  }
+
   /// Enqueues selected [DownloadItem]s from [posts] (or explicit item list).
   Future<List<DownloadTask>> enqueueItems(
     List<DownloadItem> items, {
@@ -95,54 +144,69 @@ class DownloadManager {
     FolderOrganizeMode? organizeModeOverride,
     String? downloadDirectoryOverride,
     DuplicatePolicy? duplicatePolicyOverride,
-  }) async {
-    final created = <DownloadTask>[];
-    final now = DateTime.now();
+  }) {
+    return _serializeEnqueue(() async {
+      if (_disposed || items.isEmpty) return const [];
 
-    for (final item in items) {
-      // Avoid duplicate active/queued task for the exact same post+item.
-      final existingActive = _tasks.any(
-        (t) =>
-            t.postId == item.postId &&
-            t.itemKey == item.itemKey &&
-            (t.status.isActive || t.status == DownloadStatus.paused),
+      final existingActiveKeys = <(int, String)>{
+        for (final t in _tasks)
+          if (t.status.isActive || t.status == DownloadStatus.paused)
+            (t.postId, t.itemKey),
+      };
+
+      final created = <DownloadTask>[];
+      final now = DateTime.now();
+
+      for (final item in items) {
+        final key = (item.postId, item.itemKey);
+        if (!existingActiveKeys.add(key)) continue;
+
+        final post = postsById[item.postId];
+        final id = '${now.microsecondsSinceEpoch}_${_idSeq++}';
+        created.add(
+          DownloadTask(
+            id: id,
+            postId: item.postId,
+            postTitle: item.postTitle,
+            postUrl: post?.url ?? 'https://getcomics.org/?p=${item.postId}',
+            searchQuery: searchQuery,
+            itemKey: item.itemKey,
+            itemLabel: item.label,
+            mirrors: item.mirrors,
+            status: DownloadStatus.queued,
+            downloadedBytes: 0,
+            bytesPerSecond: 0,
+            segments: const [],
+            usedSegmentedDownload: false,
+            attempts: const [],
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+      }
+
+      if (created.isEmpty) return const [];
+
+      await _store.saveTasks(created);
+
+      final overrides = _TaskOverrides(
+        organizeMode: organizeModeOverride,
+        downloadDirectory: downloadDirectoryOverride,
+        duplicatePolicy: duplicatePolicyOverride,
       );
-      if (existingActive) continue;
 
-      final post = postsById[item.postId];
-      final id = '${now.microsecondsSinceEpoch}_${_idSeq++}';
-      final task = DownloadTask(
-        id: id,
-        postId: item.postId,
-        postTitle: item.postTitle,
-        postUrl: post?.url ?? 'https://getcomics.org/?p=${item.postId}',
-        searchQuery: searchQuery,
-        itemKey: item.itemKey,
-        itemLabel: item.label,
-        mirrors: item.mirrors,
-        status: DownloadStatus.queued,
-        downloadedBytes: 0,
-        bytesPerSecond: 0,
-        segments: const [],
-        usedSegmentedDownload: false,
-        attempts: const [],
-        createdAt: now,
-        updatedAt: now,
-      );
+      _tasks.insertAll(0, created.reversed);
+      for (final task in created) {
+        _batchTaskIds.add(task.id);
+        if (!overrides.isEmpty) {
+          _taskOverrides[task.id] = overrides;
+        }
+      }
 
-      _tasks.insert(0, task);
-      _batchTaskIds.add(task.id);
-      created.add(task);
-      await _store.saveTask(task);
-    }
-
-    _emitTasks();
-    _scheduleQueue(
-      organizeModeOverride: organizeModeOverride,
-      downloadDirectoryOverride: downloadDirectoryOverride,
-      duplicatePolicyOverride: duplicatePolicyOverride,
-    );
-    return created;
+      _emitTasksNow();
+      _scheduleQueue();
+      return created;
+    });
   }
 
   Future<void> pauseTask(String taskId) async {
@@ -255,14 +319,93 @@ class DownloadManager {
           t.status == DownloadStatus.cancelled,
     );
     await _store.clearCompletedTasks();
-    _emitTasks();
+    _emitTasksNow();
   }
 
-  void _scheduleQueue({
-    FolderOrganizeMode? organizeModeOverride,
-    String? downloadDirectoryOverride,
-    DuplicatePolicy? duplicatePolicyOverride,
-  }) {
+  /// Retries all failed tasks in bulk. By default retries only [DownloadStatus.failedRetryable];
+  /// set [includeDmca] to `true` to retry all failed tasks including DMCA/browser-required.
+  Future<int> retryAllFailed({bool includeDmca = false}) async {
+    final now = DateTime.now();
+    final updated = <DownloadTask>[];
+    for (var i = 0; i < _tasks.length; i++) {
+      final task = _tasks[i];
+      final eligible = includeDmca
+          ? task.status.isFailed
+          : task.status == DownloadStatus.failedRetryable;
+      if (!eligible) continue;
+
+      final requeued = task.copyWith(
+        status: DownloadStatus.queued,
+        attempts: const [],
+        clearErrorSummary: true,
+        bytesPerSecond: 0,
+        activeConnections: 0,
+        updatedAt: now,
+      );
+      _tasks[i] = requeued;
+      _batchTaskIds.add(requeued.id);
+      updated.add(requeued);
+    }
+
+    if (updated.isEmpty) return 0;
+
+    await _store.saveTasks(updated);
+    _emitTasksNow();
+    _scheduleQueue();
+    return updated.length;
+  }
+
+  /// Cancels a targeted set of tasks cleanly (both running and queued/paused).
+  Future<void> cancelTasks(Iterable<String> taskIds) async {
+    final idSet = taskIds.toSet();
+    if (idSet.isEmpty) return;
+
+    final now = DateTime.now();
+    final updated = <DownloadTask>[];
+    final cleanupPaths = <String>[];
+
+    for (var i = 0; i < _tasks.length; i++) {
+      final task = _tasks[i];
+      if (!idSet.contains(task.id) || task.status.isTerminal) continue;
+
+      _taskOverrides.remove(task.id);
+      final token = _cancelTokens[task.id];
+      token?.cancel();
+
+      final cancelled = task.copyWith(
+        status: DownloadStatus.cancelled,
+        bytesPerSecond: 0,
+        activeConnections: 0,
+        updatedAt: now,
+      );
+      _tasks[i] = cancelled;
+      updated.add(cancelled);
+      if (token == null && task.targetPath != null) {
+        cleanupPaths.add(task.targetPath!);
+      }
+    }
+
+    for (final path in cleanupPaths) {
+      await SegmentedDownloader.cleanupPartFiles(path);
+    }
+
+    if (updated.isNotEmpty) {
+      await _store.saveTasks(updated);
+      _emitTasksNow();
+      _maybeNotifyBatchFinished();
+    }
+  }
+
+  /// Cancels all non-terminal tasks (queued, resolving, downloading, and paused).
+  Future<void> cancelAllActive() {
+    final nonTerminalIds = [
+      for (final task in _tasks)
+        if (!task.status.isTerminal) task.id,
+    ];
+    return cancelTasks(nonTerminalIds);
+  }
+
+  void _scheduleQueue() {
     if (_disposed) return;
     while (_runningIds.length < _settings.maxConcurrentFiles) {
       // Pick oldest queued task first (FIFO).
@@ -275,23 +418,11 @@ class DownloadManager {
           );
       if (next == null) break;
       _runningIds.add(next.id);
-      unawaited(
-        _executeTask(
-          next.id,
-          organizeModeOverride: organizeModeOverride,
-          downloadDirectoryOverride: downloadDirectoryOverride,
-          duplicatePolicyOverride: duplicatePolicyOverride,
-        ),
-      );
+      unawaited(_executeTask(next.id));
     }
   }
 
-  Future<void> _executeTask(
-    String taskId, {
-    FolderOrganizeMode? organizeModeOverride,
-    String? downloadDirectoryOverride,
-    DuplicatePolicy? duplicatePolicyOverride,
-  }) async {
+  Future<void> _executeTask(String taskId) async {
     final token = CancelToken();
     _cancelTokens[taskId] = token;
 
@@ -299,9 +430,10 @@ class DownloadManager {
       var task = _getTask(taskId);
       if (task == null || token.isStopped) return;
 
-      final dupPolicy = duplicatePolicyOverride ?? _settings.duplicatePolicy;
-      final baseDir = downloadDirectoryOverride ?? _settings.downloadDirectory;
-      final orgMode = organizeModeOverride ?? _settings.organizeMode;
+      final overrides = _taskOverrides[taskId];
+      final dupPolicy = overrides?.duplicatePolicy ?? _settings.duplicatePolicy;
+      final baseDir = overrides?.downloadDirectory ?? _settings.downloadDirectory;
+      final orgMode = overrides?.organizeMode ?? _settings.organizeMode;
 
       // Fast duplicate check via history when skip policy is active.
       final completedBefore =
@@ -454,7 +586,7 @@ class DownloadManager {
                 updatedAt: DateTime.now(),
               );
               _replaceInMemory(nextState);
-              _emitTasks();
+              _emitProgress();
 
               if (DateTime.now().difference(lastPersist).inSeconds >= 2) {
                 lastPersist = DateTime.now();
@@ -464,6 +596,9 @@ class DownloadManager {
           );
 
           // Completed!
+          if (token.isStopped) {
+            throw DownloadStoppedException(isCancelled: token.isCancelled);
+          }
           final completedAt = DateTime.now();
           final finalFile = File(finalTargetPath);
           final finalBytes =
@@ -544,6 +679,9 @@ class DownloadManager {
       }
 
       // All mirrors failed — classify overall failure accurately.
+      if (token.isStopped) {
+        throw DownloadStoppedException(isCancelled: token.isCancelled);
+      }
       final failureStatus = _classifyOverallFailure(attempts);
       final summary = _buildFailureSummary(failureStatus, attempts);
       final failedTask = _getTask(taskId)!.copyWith(
@@ -574,27 +712,49 @@ class DownloadManager {
         );
       }
     } catch (e) {
-      final cur = _getTask(taskId);
-      if (cur != null) {
-        await _updateTask(
-          cur.copyWith(
-            status: DownloadStatus.failedRetryable,
-            bytesPerSecond: 0,
-            activeConnections: 0,
-            errorSummary: e.toString(),
-            updatedAt: DateTime.now(),
-          ),
-        );
+      if (token.isStopped) {
+        final cur = _getTask(taskId);
+        if (cur != null && cur.status != DownloadStatus.cancelled) {
+          if (token.isCancelled && cur.targetPath != null) {
+            await SegmentedDownloader.cleanupPartFiles(cur.targetPath!);
+          }
+          await _updateTask(
+            cur.copyWith(
+              status: token.isCancelled
+                  ? DownloadStatus.cancelled
+                  : DownloadStatus.paused,
+              bytesPerSecond: 0,
+              activeConnections: 0,
+              updatedAt: DateTime.now(),
+            ),
+          );
+        }
+      } else {
+        final cur = _getTask(taskId);
+        if (cur != null) {
+          await _updateTask(
+            cur.copyWith(
+              status: DownloadStatus.failedRetryable,
+              bytesPerSecond: 0,
+              activeConnections: 0,
+              errorSummary: e.toString(),
+              updatedAt: DateTime.now(),
+            ),
+          );
+        }
       }
     } finally {
       _cancelTokens.remove(taskId);
       _runningIds.remove(taskId);
+      final latest = _getTask(taskId);
+      if (latest == null ||
+          latest.status == DownloadStatus.completed ||
+          latest.status == DownloadStatus.skippedDuplicate ||
+          latest.status == DownloadStatus.cancelled) {
+        _taskOverrides.remove(taskId);
+      }
       _maybeNotifyBatchFinished();
-      _scheduleQueue(
-        organizeModeOverride: organizeModeOverride,
-        downloadDirectoryOverride: downloadDirectoryOverride,
-        duplicatePolicyOverride: duplicatePolicyOverride,
-      );
+      _scheduleQueue();
     }
   }
 
@@ -680,11 +840,15 @@ class DownloadManager {
   }
 
   void _maybeNotifyBatchFinished() {
-    if (_batchTaskIds.isEmpty) return;
+    if (_batchDepth > 0 || _batchTaskIds.isEmpty) return;
     final batchTasks =
         _tasks.where((t) => _batchTaskIds.contains(t.id)).toList();
     if (batchTasks.isEmpty) return;
-    final stillActive = batchTasks.any((t) => t.status.isActive);
+    final stillActive = batchTasks.any(
+      (t) =>
+          t.status.isActive ||
+          (t.status == DownloadStatus.cancelled && _runningIds.contains(t.id)),
+    );
     if (stillActive) return;
 
     // All tasks in the current batch reached a non-active state (completed/failed/paused/skipped).
@@ -760,15 +924,45 @@ class DownloadManager {
 
   Future<void> _updateTask(DownloadTask updated) async {
     _replaceInMemory(updated);
-    await _store.saveTask(updated);
+    if (_disposed) return;
+    try {
+      await _store.saveTask(updated);
+    } catch (_) {
+      if (_disposed) return;
+      rethrow;
+    }
     _emitTasks();
   }
 
-  void _emitTasks() {
+  void _emitProgress() {
+    if (_tasksController.isClosed) return;
+    final now = DateTime.now();
+    if (now.difference(_lastProgressEmit).inMilliseconds >= 50) {
+      _lastProgressEmit = now;
+      _progressEmitTimer?.cancel();
+      _progressEmitTimer = null;
+      _tasksController.add(List<DownloadTask>.unmodifiable(_tasks));
+      return;
+    }
+    _progressEmitTimer ??= Timer(const Duration(milliseconds: 50), () {
+      _progressEmitTimer = null;
+      _lastProgressEmit = DateTime.now();
+      if (!_tasksController.isClosed) {
+        _tasksController.add(List<DownloadTask>.unmodifiable(_tasks));
+      }
+    });
+  }
+
+  void _emitTasksNow() {
+    _progressEmitTimer?.cancel();
+    _progressEmitTimer = null;
+    _lastProgressEmit = DateTime.now();
     if (!_tasksController.isClosed) {
       _tasksController.add(List<DownloadTask>.unmodifiable(_tasks));
     }
   }
+
+  void _emitTasks() => _emitTasksNow();
 
   Future<void> _emitHistory() async {
     if (!_historyController.isClosed) {
@@ -790,6 +984,8 @@ class DownloadManager {
 
   Future<void> dispose() async {
     _disposed = true;
+    _progressEmitTimer?.cancel();
+    _progressEmitTimer = null;
     await pauseAll();
     if (_ownsHttpClient) {
       _httpClient.close(force: true);

@@ -10,9 +10,10 @@ import 'package:getcomics_app/ui/platform_style.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
 class _FakeDataSource implements GetComicsDataSource {
-  _FakeDataSource(this.posts);
+  _FakeDataSource(this.posts, {this.pages});
 
   final List<ComicPost> posts;
+  final Map<int, List<ComicPost>>? pages;
 
   @override
   Future<SearchResultPage> search(
@@ -20,6 +21,18 @@ class _FakeDataSource implements GetComicsDataSource {
     int page = 1,
     int perPage = 20,
   }) async {
+    if (pages != null) {
+      final pagePosts = pages![page] ?? const [];
+      final total = pages!.values.fold<int>(0, (s, l) => s + l.length);
+      return SearchResultPage(
+        query: query,
+        page: page,
+        perPage: perPage,
+        totalItems: total,
+        totalPages: pages!.length,
+        posts: pagePosts,
+      );
+    }
     return SearchResultPage(
       query: query,
       page: page,
@@ -73,6 +86,13 @@ class _InMemoryAppStateStore implements AppStateStore {
       initialTasks.insert(0, task);
     } else {
       initialTasks[idx] = task;
+    }
+  }
+
+  @override
+  Future<void> saveTasks(List<DownloadTask> tasks) async {
+    for (final task in tasks) {
+      await saveTask(task);
     }
   }
 
@@ -286,6 +306,129 @@ void main() {
         expect(find.textContaining('Removed due to DMCA notice'), findsOneWidget);
         await tester.tap(find.text('닫기'));
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '[${style.name}] Batch download dialog crawls multiple pages and shows live banner',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1360, 860));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final tempDir =
+            Directory.systemTemp.createTempSync('gc_batch_ui_${style.name}_');
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+
+        final now = DateTime(2026, 12, 3, 6, 0);
+        final page1Post = ComicPost(
+          id: 2001,
+          title: 'Venom #1 (2026)',
+          slug: 'venom-1',
+          url: 'https://getcomics.org/marvel/venom-1/',
+          publishedAt: now,
+          description: '',
+          categories: const [],
+          items: const [
+            DownloadItem(
+              itemKey: '2001_0_venom1',
+              postId: 2001,
+              postTitle: 'Venom #1 (2026)',
+              label: 'Venom #1.cbz',
+              mirrors: [
+                MirrorLink(
+                  label: 'TERABOX',
+                  rawUrl: 'https://1024terabox.com/s/v1',
+                  host: MirrorHost.terabox,
+                  support: MirrorSupport.requiresLogin,
+                  defaultPriority: 90,
+                ),
+              ],
+            ),
+          ],
+        );
+        final page2Post = ComicPost(
+          id: 2002,
+          title: 'Venom #2 (2026)',
+          slug: 'venom-2',
+          url: 'https://getcomics.org/marvel/venom-2/',
+          publishedAt: now,
+          description: '',
+          categories: const [],
+          items: const [
+            DownloadItem(
+              itemKey: '2002_0_venom2',
+              postId: 2002,
+              postTitle: 'Venom #2 (2026)',
+              label: 'Venom #2.cbz',
+              mirrors: [
+                MirrorLink(
+                  label: 'TERABOX',
+                  rawUrl: 'https://1024terabox.com/s/v2',
+                  host: MirrorHost.terabox,
+                  support: MirrorSupport.requiresLogin,
+                  defaultPriority: 90,
+                ),
+              ],
+            ),
+          ],
+        );
+
+        final store = _InMemoryAppStateStore(
+          initialTasks: [],
+          downloadDir: tempDir.path,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              uiStyleProvider.overrideWith(() => _FixedUiStyleNotifier(style)),
+              appStateStoreProvider.overrideWithValue(store),
+              dataSourceProvider.overrideWithValue(
+                _FakeDataSource(
+                  const [],
+                  pages: {
+                    1: [page1Post],
+                    2: [page2Post],
+                  },
+                ),
+              ),
+            ],
+            child: const GetComicsApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Search "venom"
+        await tester.enterText(find.byType(EditableText).first, 'venom');
+        await tester.tap(find.text('검색').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Venom #1 (2026)'), findsOneWidget);
+
+        // Open batch download dialog
+        await tester.tap(find.text('배치 다운로드'));
+        await tester.pumpAndSettle();
+        expect(find.text('배치 다운로드 시작'), findsOneWidget);
+
+        // Set page delay to 0 ms for instant test execution
+        await tester.enterText(
+          find.byKey(const ValueKey('batch_delay_ms_field')),
+          '0',
+        );
+        await tester.tap(find.text('배치 다운로드 시작'));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pumpAndSettle();
+
+        // BatchProgressBanner should reflect both pages crawled and 2 files enqueued
+        expect(find.text('배치: "venom"'), findsOneWidget);
+        expect(find.textContaining('페이지 2/2'), findsOneWidget);
+        expect(find.textContaining('큐 등록 2개'), findsOneWidget);
+        expect(find.text('배치 완료'), findsOneWidget);
+
+        // Dismiss banner
+        await tester.tap(find.text('닫기'));
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.text('배치: "venom"'), findsNothing);
       },
     );
   }

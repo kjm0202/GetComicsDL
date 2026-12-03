@@ -20,10 +20,11 @@ getcomics_downloader/
 
 ## 주요 기능
 
-- **검색 & 유연한 선택**
+- **검색 & 유연한 선택 + 배치(Batch) 다운로드**
   - WordPress REST API(`/wp-json/wp/v2/posts`) 기반 검색 및 페이지네이션 (API 차단 시 HTML 스크래핑 폴백 내장)
   - 게시물 단위 3-state 체크박스 + 아코디언 펼침으로 합본/시리즈 내 개별 파일 선택·해제
   - 현재 로드된 목록 전체 선택 / 해제 (`Cmd+A` / `Ctrl+A`)
+  - **배치 다운로드**: 키워드(예: `venom`) 검색 결과의 모든 페이지를 자동으로 순회(스트리밍 큐 등록, 페이지 간 중복/기완료 항목 자동 스킵, 429/5xx 백오프 재시도, 수집 중단·전체 취소)하며 수백 권의 만화책을 일괄 다운로드
 - **미러 자동 폴백 & DMCA 예외 처리**
   - 우선순위: `Main Server` → `Mirror Server` → `Pixeldrain` → `MediaFire` → `MEGA` (순수 Dart `Isolate` AES-128-CTR 복호화)
   - `404`/`410`/`451` 응답뿐만 아니라 **`200 OK` + `text/html` DMCA 삭제 페이지 트랩**까지 감지해 `.cbz` 오저장을 막고 다음 미러로 자동 전환
@@ -66,7 +67,13 @@ fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --organize 
 # 4. 현재 페이지 전체 다운로드
 fvm dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
 
-# 5. 중단된 큐 확인 및 이어받기 / 완료 이력 조회
+# 5. 검색 결과 전체 페이지 자동 배치 다운로드 (예: "venom" 수백 권 일괄 다운로드)
+fvm dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --organize query-post --concurrency 3 --segments 4
+# 또는 다운로드 전 대상 개수만 미리 집계 (--dry-run) / 페이지 수 제한 (--max-pages)
+fvm dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --dry-run
+fvm dart run apps/getcomics_cli/bin/getcomics.dart download "venom" --all-pages --max-pages 10
+
+# 6. 중단된 큐 확인 및 이어받기 / 완료 이력 조회
 fvm dart run apps/getcomics_cli/bin/getcomics.dart queue
 fvm dart run apps/getcomics_cli/bin/getcomics.dart resume --notify
 fvm dart run apps/getcomics_cli/bin/getcomics.dart history --search "batman"

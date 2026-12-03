@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:getcomics_core/getcomics_core.dart';
 
+export 'batch_cli_renderer.dart';
+
 /// Shared formatting and progress rendering helpers for CLI commands.
 class CliRenderer {
   static String formatBytes(int? bytes) {

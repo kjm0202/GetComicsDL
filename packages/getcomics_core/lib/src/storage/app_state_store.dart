@@ -17,6 +17,7 @@ abstract interface class AppStateStore {
 
   Future<List<DownloadTask>> loadTasks();
   Future<void> saveTask(DownloadTask task);
+  Future<void> saveTasks(List<DownloadTask> tasks);
   Future<void> deleteTask(String id);
   Future<void> clearCompletedTasks();
 
@@ -107,6 +108,18 @@ class SembastAppStateStore implements AppStateStore {
     await _tasksStore
         .record(task.id)
         .put(_database, Map<String, Object?>.from(task.toJson()));
+  }
+
+  @override
+  Future<void> saveTasks(List<DownloadTask> tasks) async {
+    if (tasks.isEmpty) return;
+    await _database.transaction((txn) async {
+      for (final task in tasks) {
+        await _tasksStore
+            .record(task.id)
+            .put(txn, Map<String, Object?>.from(task.toJson()));
+      }
+    });
   }
 
   @override

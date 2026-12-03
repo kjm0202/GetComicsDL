@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:getcomics_cli/src/commands/batch_command.dart';
 import 'package:getcomics_cli/src/commands/download_command.dart';
 import 'package:getcomics_cli/src/commands/inspect_command.dart';
 import 'package:getcomics_cli/src/commands/queue_command.dart';
@@ -14,6 +15,7 @@ Future<void> main(List<String> arguments) async {
     ..addCommand(SearchCommand())
     ..addCommand(InspectCommand())
     ..addCommand(DownloadCommand())
+    ..addCommand(BatchCommand())
     ..addCommand(QueueCommand())
     ..addCommand(ResumeCommand())
     ..addCommand(HistoryCommand());

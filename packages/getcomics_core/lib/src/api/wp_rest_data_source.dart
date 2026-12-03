@@ -45,11 +45,12 @@ class WpRestDataSource implements GetComicsDataSource {
       );
     }
 
+    final safePerPage = perPage.clamp(1, 100);
     final uri = Uri.parse('$baseUrl/wp-json/wp/v2/posts').replace(
       queryParameters: {
         'search': trimmed,
         'page': '$page',
-        'per_page': '$perPage',
+        'per_page': '$safePerPage',
         '_embed': 'wp:featuredmedia',
       },
     );

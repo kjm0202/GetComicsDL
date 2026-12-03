@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
 import '../../state/selection_provider.dart';
 import '../adaptive/adaptive.dart';
 import '../platform_style.dart';
 import '../shells/macos_app_shell.dart';
+import '../widgets/batch_download_dialog.dart';
+import '../widgets/batch_progress_banner.dart';
 import '../widgets/comic_post_card.dart';
 import '../widgets/download_panel.dart';
 
@@ -68,12 +73,45 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
   }
 
+  Future<void> _openBatchDownload() async {
+    final searchState = ref.read(searchProvider);
+    final query = searchState.query.trim();
+    if (query.isEmpty) return;
+
+    final settings = ref.read(settingsProvider);
+    final config = await showBatchDownloadDialog(
+      context,
+      query: query,
+      estimatedTotalItems: searchState.totalItems > 0
+          ? searchState.totalItems
+          : searchState.posts.length,
+      estimatedTotalPages:
+          searchState.totalPages > 0 ? searchState.totalPages : 1,
+      currentSettings: settings,
+    );
+    if (config == null || !mounted) return;
+
+    unawaited(
+      ref.read(batchProvider.notifier).startBatch(config).catchError((Object e) {
+        if (mounted) {
+          showAdaptiveBanner(
+            context,
+            title: '배치 다운로드 오류',
+            message: '$e',
+          );
+        }
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchProvider);
     final selection = ref.watch(selectionProvider);
     final completedKeys = ref.watch(completedItemKeysProvider);
     final settings = ref.watch(settingsProvider);
+    final batchState = ref.watch(batchProvider);
+    final isBatchRunning = batchState?.isRunning ?? false;
     final style = UiStyleScope.of(context);
 
     final hasNativeWindowToolbar =
@@ -98,6 +136,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             settings: settings,
             selectedCount: selectedCount,
             allLoadedSelected: allLoadedSelected,
+            isBatchRunning: isBatchRunning,
             onTextChanged: () => setState(() {}),
             onSearch: _runSearch,
             onToggleSelectAll: () {
@@ -115,7 +154,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   .update(settings.copyWith(organizeMode: mode));
             },
             onDownloadSelected: _downloadSelected,
+            onBatchDownload: _openBatchDownload,
           ),
+        const BatchProgressBanner(),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -160,11 +201,13 @@ class _FullWidthSearchHeader extends StatelessWidget {
     required this.settings,
     required this.selectedCount,
     required this.allLoadedSelected,
+    required this.isBatchRunning,
     required this.onTextChanged,
     required this.onSearch,
     required this.onToggleSelectAll,
     required this.onOrganizeChanged,
     required this.onDownloadSelected,
+    required this.onBatchDownload,
   });
 
   final TextEditingController controller;
@@ -173,11 +216,13 @@ class _FullWidthSearchHeader extends StatelessWidget {
   final AppSettings settings;
   final int selectedCount;
   final bool allLoadedSelected;
+  final bool isBatchRunning;
   final VoidCallback onTextChanged;
   final VoidCallback onSearch;
   final VoidCallback onToggleSelectAll;
   final ValueChanged<FolderOrganizeMode> onOrganizeChanged;
   final VoidCallback onDownloadSelected;
+  final VoidCallback onBatchDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -227,8 +272,19 @@ class _FullWidthSearchHeader extends StatelessWidget {
             variant: AdaptiveButtonVariant.tonal,
             onPressed: selectedCount > 0 ? onDownloadSelected : null,
           );
+          final batchBtn = AdaptiveButton(
+            label: isBatchRunning ? '배치 진행 중' : '배치 다운로드',
+            icon: cupertino.CupertinoIcons.square_stack_3d_down_right,
+            sfSymbol: 'square.stack.3d.down.right',
+            variant: AdaptiveButtonVariant.primary,
+            onPressed: searchState.query.isNotEmpty &&
+                    searchState.posts.isNotEmpty &&
+                    !isBatchRunning
+                ? onBatchDownload
+                : null,
+          );
 
-          if (constraints.maxWidth >= 880) {
+          if (constraints.maxWidth >= 1020) {
             return Row(
               children: [
                 Expanded(child: searchField),
@@ -260,6 +316,8 @@ class _FullWidthSearchHeader extends StatelessWidget {
                 organizeDropdown,
                 const SizedBox(width: 8),
                 downloadBtn,
+                const SizedBox(width: 8),
+                batchBtn,
               ],
             );
           }
@@ -303,6 +361,7 @@ class _FullWidthSearchHeader extends StatelessWidget {
                   ],
                   organizeDropdown,
                   downloadBtn,
+                  batchBtn,
                 ],
               ),
             ],

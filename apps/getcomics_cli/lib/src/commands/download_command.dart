@@ -5,9 +5,10 @@ import 'package:getcomics_core/getcomics_core.dart';
 
 import '../cli_renderer.dart';
 import '../selection_parser.dart';
+import 'batch_command.dart';
 
 class DownloadCommand extends Command<int> {
-  DownloadCommand() {
+  DownloadCommand({this.batchExecute}) {
     argParser
       ..addOption('page', abbr: 'p', defaultsTo: '1', help: '시작 페이지 번호')
       ..addOption('limit', abbr: 'l', defaultsTo: '20', help: '페이지당 결과 수')
@@ -35,7 +36,10 @@ class DownloadCommand extends Command<int> {
       )
       ..addFlag('notify', defaultsTo: true, help: '완료 시 OS 알림 표시')
       ..addFlag('bell', negatable: false, help: '완료 시 터미널 벨(\\a) 울림');
+    addAllPagesOption(argParser);
   }
+
+  final BatchCliExecute? batchExecute;
 
   @override
   String get name => 'download';
@@ -53,6 +57,17 @@ class DownloadCommand extends Command<int> {
       usageException('검색할 키워드를 입력하세요.');
     }
     final query = rest.join(' ');
+    if (argResults?['all-pages'] as bool? ?? false) {
+      try {
+        return await runAllPagesDownload(
+          argResults!,
+          execute: batchExecute,
+          query: query,
+        );
+      } on FormatException catch (error) {
+        usageException(error.message);
+      }
+    }
     var page = int.tryParse(argResults?['page'] as String? ?? '1') ?? 1;
     final limit = int.tryParse(argResults?['limit'] as String? ?? '20') ?? 20;
     final downloadAll = argResults?['all'] as bool? ?? false;
