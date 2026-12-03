@@ -162,12 +162,14 @@ packages:
     source: hosted
     version: "2.0.0"
   cupertino_native_better:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../cupertino_native_better"
-      relative: true
-    source: path
-    version: "2.17.0"
+      path: "."
+      ref: "2847a0475f4214cd8be81a15400085ff9bf459f2"
+      resolved-ref: "2847a0475f4214cd8be81a15400085ff9bf459f2"
+      url: "https://github.com/kjm0202/cupertino_native_better.git"
+    source: git
+    version: "2.18.0"
   cupertino_ui:
     dependency: transitive
     description:

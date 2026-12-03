@@ -1,4 +1,0 @@
-# Use the local sidebar fix until it is available in a published release.
-dependency_overrides:
-  cupertino_native_better:
-    path: ../cupertino_native_better

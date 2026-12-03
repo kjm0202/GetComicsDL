@@ -9,7 +9,11 @@ environment:
 
 dependencies:
   cupertino_icons: ^2.0.0
-  cupertino_native_better: ^2.17.0
+  # Sidebar selection fix from gunumdogdu/cupertino_native_better#221.
+  cupertino_native_better:
+    git:
+      url: https://github.com/kjm0202/cupertino_native_better.git
+      ref: 2847a0475f4214cd8be81a15400085ff9bf459f2
   cupertino_ui: ^1.1.7
   file_selector: ^1.1.0
   fluent_ui: ^4.18.1
