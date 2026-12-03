@@ -9,18 +9,18 @@ build/
 .fvm/
 
 # Flutter desktop ephemeral & Xcode/Pods artifacts
-apps/getcomics_app/macos/Pods/
-apps/getcomics_app/macos/Flutter/ephemeral/
-apps/getcomics_app/windows/flutter/ephemeral/
-apps/getcomics_app/linux/flutter/ephemeral/
+apps/getcomicsdl_app/macos/Pods/
+apps/getcomicsdl_app/macos/Flutter/ephemeral/
+apps/getcomicsdl_app/windows/flutter/ephemeral/
+apps/getcomicsdl_app/linux/flutter/ephemeral/
 **/xcuserdata/
 **/*.pbxuser
 **/*.mode1v3
 **/*.perspectivev3
 
 # Compiled CLI binaries & download temp files
-apps/getcomics_cli/bin/getcomics
-apps/getcomics_cli/bin/getcomics.exe
+apps/getcomicsdl_cli/bin/getcomics
+apps/getcomicsdl_cli/bin/getcomics.exe
 *.part
 *.part.*
 state.db

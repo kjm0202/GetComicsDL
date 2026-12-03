@@ -24,7 +24,7 @@ jobs:
             runner: ubuntu-24.04
     defaults:
       run:
-        working-directory: apps/getcomics_app
+        working-directory: apps/getcomicsdl_app
     steps:
       - uses: actions/checkout@v4
 
@@ -54,9 +54,9 @@ jobs:
 
       - run: flutter pub get --enforce-lockfile
       - run: dart test
-        working-directory: packages/getcomics_core
+        working-directory: packages/getcomicsdl_core
       - run: dart test
-        working-directory: apps/getcomics_cli
+        working-directory: apps/getcomicsdl_cli
       - run: flutter test --no-pub
       - run: flutter build ${{ matrix.target }} --release --no-pub
 
@@ -85,6 +85,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.release.outputs.name }}
-          path: apps/getcomics_app/${{ steps.release.outputs.name }}.*
+          path: apps/getcomicsdl_app/${{ steps.release.outputs.name }}.*
           if-no-files-found: error
           compression-level: 0

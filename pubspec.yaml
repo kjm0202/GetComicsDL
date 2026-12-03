@@ -3,6 +3,6 @@ publish_to: none
 environment:
   sdk: ^3.14.0
 workspace:
-  - packages/getcomics_core
-  - apps/getcomics_cli
-  - apps/getcomics_app
+  - packages/getcomicsdl_core
+  - apps/getcomicsdl_cli
+  - apps/getcomicsdl_app

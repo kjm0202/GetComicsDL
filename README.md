@@ -9,11 +9,11 @@
 ```text
 GetComicsDL/
 ├── packages/
-│   └── getcomics_core/   # 순수 Dart 코어 (검색 API/HTML 폴백, 본문 파서, 미러 리졸버,
+│   └── getcomicsdl_core/   # 순수 Dart 코어 (검색 API/HTML 폴백, 본문 파서, 미러 리졸버,
 │                         # DMCA 감지기, 멀티 세그먼트 Range 다운로더, 폴더 정리, Sembast DB)
 └── apps/
-    ├── getcomics_cli/    # 네이티브 CLI (search / inspect / download / queue / resume / history)
-    └── getcomics_app/    # Flutter 데스크톱 앱 (macOS / Windows / Linux)
+    ├── getcomicsdl_cli/    # 네이티브 CLI (search / inspect / download / queue / resume / history)
+    └── getcomicsdl_app/    # Flutter 데스크톱 앱 (macOS / Windows / Linux)
 ```
 
 ---
@@ -54,46 +54,46 @@ flutter pub get
 
 ---
 
-## CLI 사용법 (`apps/getcomics_cli`)
+## CLI 사용법 (`apps/getcomicsdl_cli`)
 
 ```bash
 # 1. 키워드 검색
-dart run apps/getcomics_cli/bin/getcomics.dart search "batman" --page 1 --limit 20
+dart run apps/getcomicsdl_cli/bin/getcomics.dart search "batman" --page 1 --limit 20
 
 # 2. 특정 게시물의 하위 파일 및 미러 상태 확인
-dart run apps/getcomics_cli/bin/getcomics.dart inspect 412492
+dart run apps/getcomicsdl_cli/bin/getcomics.dart inspect 412492
 
 # 3. 대화형 선택 다운로드 (게시물 및 2.1, 2.2 같은 하위 파일 지정 가능)
-dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --organize post --segments 4 --notify
+dart run apps/getcomicsdl_cli/bin/getcomics.dart download "batman" --organize post --segments 4 --notify
 
 # 4. 현재 페이지 전체 다운로드
-dart run apps/getcomics_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
+dart run apps/getcomicsdl_cli/bin/getcomics.dart download "batman" --all --out ~/Downloads/Comics --concurrency 3 --segments 4
 
 # 5. 검색 결과 전체 페이지 자동 배치 다운로드 (예: "venom" 수백 권 일괄 다운로드)
-dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --organize query-post --concurrency 3 --segments 4
+dart run apps/getcomicsdl_cli/bin/getcomics.dart batch "venom" --organize query-post --concurrency 3 --segments 4
 # 또는 다운로드 전 대상 개수만 미리 집계 (--dry-run) / 페이지 수 제한 (--max-pages)
-dart run apps/getcomics_cli/bin/getcomics.dart batch "venom" --dry-run
-dart run apps/getcomics_cli/bin/getcomics.dart download "venom" --all-pages --max-pages 10
+dart run apps/getcomicsdl_cli/bin/getcomics.dart batch "venom" --dry-run
+dart run apps/getcomicsdl_cli/bin/getcomics.dart download "venom" --all-pages --max-pages 10
 
 # 6. 중단된 큐 확인 및 이어받기 / 완료 이력 조회
-dart run apps/getcomics_cli/bin/getcomics.dart queue
-dart run apps/getcomics_cli/bin/getcomics.dart resume --notify
-dart run apps/getcomics_cli/bin/getcomics.dart history --search "batman"
+dart run apps/getcomicsdl_cli/bin/getcomics.dart queue
+dart run apps/getcomicsdl_cli/bin/getcomics.dart resume --notify
+dart run apps/getcomicsdl_cli/bin/getcomics.dart history --search "batman"
 ```
 
 ### 단일 네이티브 실행 파일 빌드
 
 ```bash
-dart compile exe apps/getcomics_cli/bin/getcomics.dart -o build/getcomics
+dart compile exe apps/getcomicsdl_cli/bin/getcomics.dart -o build/getcomics
 ./build/getcomics --help
 ```
 
 ---
 
-## Flutter 데스크톱 앱 실행 및 빌드 (`apps/getcomics_app`)
+## Flutter 데스크톱 앱 실행 및 빌드 (`apps/getcomicsdl_app`)
 
 ```bash
-cd apps/getcomics_app
+cd apps/getcomicsdl_app
 
 # macOS 실행 / 빌드
 flutter run -d macos
@@ -122,11 +122,11 @@ GitHub Actions의 **Desktop release builds**에서 **Run workflow**를 선택하
 
 ```bash
 # 코어 패키지 단위/통합 테스트
-cd packages/getcomics_core && dart test
+cd packages/getcomicsdl_core && dart test
 
 # CLI 단위 테스트
-cd apps/getcomics_cli && dart test
+cd apps/getcomicsdl_cli && dart test
 
 # Flutter 위젯 테스트
-cd apps/getcomics_app && flutter test
+cd apps/getcomicsdl_app && flutter test
 ```
