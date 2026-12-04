@@ -103,6 +103,13 @@ class _AppShellCoordinatorState extends ConsumerState<AppShellCoordinator>
           ref.read(selectedTabProvider.notifier).select(0);
           if (widget.onFocusSearch != null) {
             widget.onFocusSearch!();
+          } else if (selectedIndex != 0 && UiStyleScope.of(context) == UiStyle.linux) {
+            // The IndexedStack enables focus after the search tab is visible.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && ref.read(selectedTabProvider) == 0) {
+                _searchFocusNode.requestFocus();
+              }
+            });
           } else {
             _searchFocusNode.requestFocus();
           }
