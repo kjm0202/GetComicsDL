@@ -5,6 +5,7 @@ export 'src/api/wp_rest_data_source.dart';
 export 'src/parser/post_link_parser.dart';
 
 // Models
+export 'src/l10n/core_messages.dart';
 export 'src/models/app_settings.dart';
 export 'src/models/comic_post.dart';
 export 'src/models/download_item.dart';

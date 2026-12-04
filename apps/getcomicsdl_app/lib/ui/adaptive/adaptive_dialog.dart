@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' as material;
 
+import '../../l10n/l10n_extensions.dart';
 import 'adaptive_controls.dart';
 import '../platform_style.dart';
 
@@ -11,10 +12,13 @@ Future<bool> showAdaptiveConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = '확인',
-  String cancelLabel = '취소',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
+  final l10n = context.l10n;
+  final resolvedConfirm = confirmLabel ?? l10n.confirm;
+  final resolvedCancel = cancelLabel ?? l10n.cancel;
   final style = UiStyleScope.of(context);
   switch (style) {
     case UiStyle.windows:
@@ -26,11 +30,11 @@ Future<bool> showAdaptiveConfirmDialog(
           actions: [
             fluent.Button(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(cancelLabel),
+              child: Text(resolvedCancel),
             ),
             fluent.FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(confirmLabel),
+              child: Text(resolvedConfirm),
             ),
           ],
         ),
@@ -50,12 +54,12 @@ Future<bool> showAdaptiveConfirmDialog(
             cupertino.CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(cancelLabel),
+              child: Text(resolvedCancel),
             ),
             cupertino.CupertinoDialogAction(
               isDestructiveAction: destructive,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(confirmLabel),
+              child: Text(resolvedConfirm),
             ),
           ],
         ),
@@ -71,11 +75,11 @@ Future<bool> showAdaptiveConfirmDialog(
           actions: [
             material.TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(cancelLabel),
+              child: Text(resolvedCancel),
             ),
             material.FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(confirmLabel),
+              child: Text(resolvedConfirm),
             ),
           ],
         ),
@@ -91,8 +95,9 @@ Future<void> showAdaptiveDetailDialog(
   required Widget body,
   String? secondaryActionLabel,
   VoidCallback? onSecondaryAction,
-  String closeLabel = '닫기',
+  String? closeLabel,
 }) async {
+  final resolvedClose = closeLabel ?? context.l10n.close;
   final style = UiStyleScope.of(context);
   final palette = AdaptivePalette.of(context);
 
@@ -114,7 +119,7 @@ Future<void> showAdaptiveDetailDialog(
                 ),
               fluent.FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(closeLabel),
+                child: Text(resolvedClose),
               ),
             ],
           ),
@@ -168,7 +173,7 @@ Future<void> showAdaptiveDetailDialog(
                           const SizedBox(width: 8),
                         ],
                         AdaptiveButton(
-                          label: closeLabel,
+                          label: resolvedClose,
                           variant: AdaptiveButtonVariant.primary,
                           useNativeControl: false,
                           onPressed: () => Navigator.of(ctx).pop(),
@@ -199,7 +204,7 @@ Future<void> showAdaptiveDetailDialog(
                 ),
               material.FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(closeLabel),
+                child: Text(resolvedClose),
               ),
             ],
           ),

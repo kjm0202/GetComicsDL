@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/widgets.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../../l10n/l10n_extensions.dart';
 import '../../platform/desktop_platform.dart';
 import '../adaptive/adaptive.dart';
 import '../platform_style.dart';
@@ -36,6 +37,7 @@ class _ComicPostCardState extends State<ComicPostCard> {
   @override
   Widget build(BuildContext context) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     final post = widget.post;
 
     final completedCount = post.items
@@ -85,7 +87,7 @@ class _ComicPostCardState extends State<ComicPostCard> {
                               ),
                             ),
                             AdaptiveIconButton(
-                              tooltip: '브라우저에서 게시물 열기',
+                              tooltip: l10n.openPostInBrowserTooltip,
                               icon: cupertino.CupertinoIcons.arrow_up_right_square,
                               onPressed: () =>
                                   DesktopPlatform.openExternalUrl(post.url),
@@ -108,18 +110,20 @@ class _ComicPostCardState extends State<ComicPostCard> {
                                 icon: cupertino.CupertinoIcons.tray_full,
                               ),
                             _MetaChip(
-                              label: '파일 ${post.items.length}개',
+                              label: l10n.fileCountChip(post.items.length),
                               icon: cupertino.CupertinoIcons.doc_on_doc,
                             ),
                             if (allCompleted)
                               _StatusBadge(
-                                label: '다운로드 완료',
+                                label: l10n.downloadCompletedBadge,
                                 color: palette.success,
                               )
                             else if (partialCompleted)
                               _StatusBadge(
-                                label:
-                                    '일부 완료 ($completedCount/${post.items.length})',
+                                label: l10n.partialCompletedBadge(
+                                  completedCount,
+                                  post.items.length,
+                                ),
                                 color: const Color(0xFF00897B),
                               ),
                           ],
@@ -131,7 +135,7 @@ class _ComicPostCardState extends State<ComicPostCard> {
                           children: [
                             if (!post.hasAnySupportedMirror)
                               _StatusBadge(
-                                label: '자동 미러 없음 (브라우저/로그인 필요)',
+                                label: l10n.noSupportedMirrorsBadge,
                                 color: palette.error,
                               )
                             else
@@ -145,7 +149,9 @@ class _ComicPostCardState extends State<ComicPostCard> {
                   if (post.items.isNotEmpty)
                     AdaptiveIconButton(
                       key: ValueKey('expand_post_${post.id}'),
-                      tooltip: _expanded ? '파일 목록 접기' : '개별 파일 선택 펼치기',
+                      tooltip: _expanded
+                          ? l10n.collapseFilesTooltip
+                          : l10n.expandFilesTooltip,
                       icon: _expanded
                           ? cupertino.CupertinoIcons.chevron_up
                           : cupertino.CupertinoIcons.chevron_down,
@@ -236,7 +242,7 @@ class _SubItemRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: _StatusBadge(
-                  label: '완료됨',
+                  label: context.l10n.itemCompletedBadge,
                   color: palette.success,
                 ),
               ),

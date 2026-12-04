@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n_extensions.dart';
 import '../../platform/desktop_platform.dart';
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
@@ -55,7 +56,8 @@ class _AppShellCoordinatorState extends ConsumerState<AppShellCoordinator>
         context,
         title: event.title,
         message: event.body,
-        actionLabel: event.targetDirectory != null ? '폴더 열기' : null,
+        actionLabel:
+            event.targetDirectory != null ? context.l10n.openFolderAction : null,
         onAction: event.targetDirectory != null
             ? () => DesktopPlatform.openFolderInFileManager(
                   event.targetDirectory!,
@@ -139,7 +141,7 @@ class _AppShellCoordinatorState extends ConsumerState<AppShellCoordinator>
                   const cupertino.CupertinoActivityIndicator(radius: 14),
                   const SizedBox(height: 12),
                   Text(
-                    '저장소 및 다운로드 큐를 초기화하는 중...',
+                    context.l10n.initializingMessage,
                     style: TextStyle(
                       fontSize: 13.5,
                       color: palette.textSecondary,
@@ -154,7 +156,7 @@ class _AppShellCoordinatorState extends ConsumerState<AppShellCoordinator>
             color: palette.background,
             child: Center(
               child: Text(
-                '초기화 오류: $err',
+                context.l10n.initializationError('$err'),
                 style: TextStyle(
                   color: palette.error,
                   decoration: TextDecoration.none,

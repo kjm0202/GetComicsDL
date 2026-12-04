@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../l10n/l10n_extensions.dart';
 import '../platform/flutter_notification_service.dart';
 
 final appStateStoreProvider = Provider<AppStateStore>((ref) {
@@ -68,6 +70,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
   SettingsNotifier.new,
+);
+
+/// Explicit [Locale] override derived from [SettingsNotifier], or `null` when
+/// the app should follow the OS locale (falling back to English).
+final appLocaleProvider = Provider<Locale?>(
+  (ref) => resolveOverrideLocale(
+    ref.watch(settingsProvider.select((s) => s.languageCode)),
+  ),
 );
 
 final tasksProvider = StreamProvider<List<DownloadTask>>((ref) {

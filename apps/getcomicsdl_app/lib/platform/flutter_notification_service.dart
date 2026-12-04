@@ -42,7 +42,7 @@ class FlutterNotificationService implements NotificationService {
           guid: 'a8e9c7d1-4f2b-4d9a-9c31-6e2b7a1f8c42',
         ),
         linux: LinuxInitializationSettings(
-          defaultActionName: '열기',
+          defaultActionName: 'Open',
         ),
       );
 

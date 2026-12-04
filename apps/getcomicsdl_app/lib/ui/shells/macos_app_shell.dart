@@ -6,8 +6,9 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
-import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_extensions.dart';
 import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
@@ -35,19 +36,16 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
   final _historySearchController = cn.CNTabBarSearchController();
   bool _nativeSidebarEnabled = false;
   int? _lastActiveBadge;
+  String? _lastNativeSidebarLang;
 
-  @override
-  void initState() {
-    super.initState();
-    if (useMacosNativeWindowToolbar) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_enableNativeSidebar());
-      });
-    }
-  }
-
-  Future<void> _enableNativeSidebar() async {
+  Future<void> _enableNativeSidebar(AppLocalizations l10n) async {
     if (!mounted) return;
+    if (cn.CNTabBarNative.isEnabled) {
+      try {
+        await cn.CNTabBarNative.disable();
+      } catch (_) {}
+      if (!mounted) return;
+    }
     final tasks = ref.read(tasksProvider).value ?? const [];
     final active = tasks.where((t) => t.status.isActive).length;
     try {
@@ -57,17 +55,17 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
         selectedIndex: ref.read(selectedTabProvider),
         tabs: [
           cn.CNTab(
-            title: '검색 & 큐',
+            title: l10n.navSearchQueue,
             sfSymbol: const cn.CNSymbol('magnifyingglass'),
             badgeCount: active > 0 ? active : null,
           ),
-          const cn.CNTab(
-            title: '다운로드 이력',
-            sfSymbol: cn.CNSymbol('clock'),
+          cn.CNTab(
+            title: l10n.navHistory,
+            sfSymbol: const cn.CNSymbol('clock'),
           ),
-          const cn.CNTab(
-            title: '설정',
-            sfSymbol: cn.CNSymbol('gearshape'),
+          cn.CNTab(
+            title: l10n.navSettings,
+            sfSymbol: const cn.CNSymbol('gearshape'),
           ),
         ],
         onTabSelected: (idx) {
@@ -105,15 +103,16 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
       }
     });
 
+    final overrideLocale = ref.watch(appLocaleProvider);
+
     return cupertino.CupertinoApp(
       title: 'GetComicsDL',
       debugShowCheckedModeBanner: false,
       navigatorObservers: [cn.CNTabBarRouteObserver()],
-      localizationsDelegates: const [
-        DefaultMaterialLocalizations.delegate,
-        cupertino.DefaultCupertinoLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
+      locale: overrideLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: appLocaleListResolutionCallback,
+      localizationsDelegates: baseAppLocalizationDelegates,
       theme: const cupertino.CupertinoThemeData(
         primaryColor: cupertino.CupertinoColors.systemIndigo,
       ),
@@ -129,6 +128,14 @@ class _MacosAppShellState extends ConsumerState<MacosAppShell> {
           required pages,
           required searchFocusNode,
         }) {
+          final l10n = ctx.l10n;
+          if (useMacosNativeWindowToolbar &&
+              _lastNativeSidebarLang != l10n.localeName) {
+            _lastNativeSidebarLang = l10n.localeName;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              unawaited(_enableNativeSidebar(l10n));
+            });
+          }
           if (_nativeSidebarEnabled && _lastActiveBadge != activeCount) {
             _lastActiveBadge = activeCount;
             unawaited(
@@ -194,6 +201,7 @@ class _MacosWindowToolbar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     if (selectedIndex == 0) {
       final searchState = ref.watch(searchProvider);
       final selection = ref.watch(selectionProvider);
@@ -208,15 +216,21 @@ class _MacosWindowToolbar extends ConsumerWidget {
                 SelectionNotifier.checkboxStateForPost(selection, p) == true,
           );
       final subtitle = selectedCount > 0
-          ? '$selectedCount개 파일 선택됨 · ${settings.organizeMode.displayName}'
+          ? l10n.selectedFilesSubtitle(
+              selectedCount,
+              settings.organizeMode.localizedName(l10n),
+            )
           : searchState.isLoading
-              ? '검색 중...'
+              ? l10n.searchingStatus
               : searchState.posts.isNotEmpty
-                  ? '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건'
+                  ? l10n.resultsCountSummary(
+                      searchState.totalItems,
+                      searchState.posts.length,
+                    )
                   : '';
 
       return cn.CNToolbar(
-        title: '검색 & 큐',
+        title: l10n.navSearchQueue,
         subtitle: subtitle,
         showsTitle: true,
         style: cn.CNToolbarStyle.unified,
@@ -225,15 +239,17 @@ class _MacosWindowToolbar extends ConsumerWidget {
           const cn.CNToolbarSidebarTrackingSeparator(),
           cn.CNToolbarMenu(
             id: 'organize',
-            label: '폴더 정리',
+            label: l10n.organizeToolbarLabel,
             icon: const cn.CNSymbol('folder'),
-            tooltip: '폴더 정리: ${settings.organizeMode.displayName}',
+            tooltip: l10n.organizeToolbarTooltip(
+              settings.organizeMode.localizedName(l10n),
+            ),
             showsIndicator: true,
             centered: true,
             items: [
               for (final mode in FolderOrganizeMode.values)
                 cn.CNPopupMenuItem(
-                  label: mode.displayName,
+                  label: mode.localizedName(l10n),
                   checked: settings.organizeMode == mode,
                 ),
             ],
@@ -251,19 +267,21 @@ class _MacosWindowToolbar extends ConsumerWidget {
           ),
           cn.CNToolbarSearch(
             id: 'comicSearch',
-            label: '만화 검색',
-            placeholder: '키워드 검색 (Batman, Saga...)',
+            label: l10n.searchComicsPlaceholder,
+            placeholder: l10n.searchToolbarPlaceholder,
             width: 280,
             controller: comicSearchController,
             onSubmitted: ref.read(searchProvider.notifier).search,
           ),
           cn.CNToolbarButton(
             id: 'selectAll',
-            label: allLoadedSelected ? '선택 해제' : '전체 선택',
+            label: allLoadedSelected ? l10n.deselectAll : l10n.selectAll,
             icon: cn.CNSymbol(
               allLoadedSelected ? 'xmark.square' : 'checkmark.square',
             ),
-            tooltip: allLoadedSelected ? '전체 선택 해제' : '로드된 목록 전체 선택',
+            tooltip: allLoadedSelected
+                ? l10n.deselectAllTooltip
+                : l10n.selectAllTooltip,
             enabled: searchState.posts.isNotEmpty,
             centered: true,
             onPressed: () {
@@ -278,9 +296,9 @@ class _MacosWindowToolbar extends ConsumerWidget {
           ),
           cn.CNToolbarButton(
             id: 'download',
-            label: '선택 다운로드',
+            label: l10n.downloadSelectedLabel,
             icon: const cn.CNSymbol('arrow.down.circle.fill'),
-            tooltip: '선택 다운로드 ($selectedCount개 파일)',
+            tooltip: l10n.downloadSelectedTooltip(selectedCount),
             style: selectedCount > 0
                 ? cn.CNToolbarItemStyle.prominent
                 : cn.CNToolbarItemStyle.plain,
@@ -306,8 +324,8 @@ class _MacosWindowToolbar extends ConsumerWidget {
               if (context.mounted) {
                 showAdaptiveBanner(
                   context,
-                  title: '다운로드 큐 추가',
-                  message: '${created.length}개 파일을 다운로드 큐에 추가했습니다.',
+                  title: l10n.enqueuedBannerTitle,
+                  message: l10n.enqueuedBannerMessage(created.length),
                   duration: const Duration(seconds: 2),
                 );
               }
@@ -315,9 +333,9 @@ class _MacosWindowToolbar extends ConsumerWidget {
           ),
           cn.CNToolbarButton(
             id: 'batchDownload',
-            label: isBatchRunning ? '배치 진행 중' : '배치 다운로드',
+            label: isBatchRunning ? l10n.batchRunning : l10n.batchDownload,
             icon: const cn.CNSymbol('square.stack.3d.down.right'),
-            tooltip: '현재 검색어의 모든 페이지를 자동으로 일괄 다운로드',
+            tooltip: l10n.batchDownloadTooltip,
             enabled: searchState.query.isNotEmpty &&
                 searchState.posts.isNotEmpty &&
                 !isBatchRunning,
@@ -344,7 +362,7 @@ class _MacosWindowToolbar extends ConsumerWidget {
                   if (context.mounted) {
                     showAdaptiveBanner(
                       context,
-                      title: '배치 다운로드 오류',
+                      title: l10n.batchErrorBannerTitle,
                       message: '$e',
                     );
                   }
@@ -359,8 +377,10 @@ class _MacosWindowToolbar extends ConsumerWidget {
     if (selectedIndex == 1) {
       final entries = ref.watch(historyProvider);
       return cn.CNToolbar(
-        title: '다운로드 이력',
-        subtitle: entries.isNotEmpty ? '총 ${entries.length}건' : '',
+        title: l10n.navHistory,
+        subtitle: entries.isNotEmpty
+            ? l10n.historyTotalCount(entries.length)
+            : '',
         showsTitle: true,
         style: cn.CNToolbarStyle.unified,
         items: [
@@ -368,8 +388,8 @@ class _MacosWindowToolbar extends ConsumerWidget {
           const cn.CNToolbarSidebarTrackingSeparator(),
           cn.CNToolbarSearch(
             id: 'historySearch',
-            label: '이력 검색',
-            placeholder: '다운로드 이력 검색...',
+            label: l10n.historySearchPlaceholder,
+            placeholder: l10n.historySearchPlaceholder,
             width: 260,
             controller: historySearchController,
             onChanged: (q) =>
@@ -377,25 +397,25 @@ class _MacosWindowToolbar extends ConsumerWidget {
           ),
           cn.CNToolbarButton(
             id: 'refreshHistory',
-            label: '새로고침',
+            label: l10n.refresh,
             icon: const cn.CNSymbol('arrow.clockwise'),
-            tooltip: '새로고침',
+            tooltip: l10n.refresh,
             centered: true,
             onPressed: () => ref.read(historyProvider.notifier).refresh(),
           ),
           cn.CNToolbarButton(
             id: 'clearHistory',
-            label: '이력 비우기',
+            label: l10n.clearHistory,
             icon: const cn.CNSymbol('trash'),
-            tooltip: '이력 전체 삭제',
+            tooltip: l10n.clearHistoryTooltip,
             enabled: entries.isNotEmpty,
             centered: true,
             onPressed: () async {
               final confirm = await showAdaptiveConfirmDialog(
                 context,
-                title: '이력 전체 삭제',
-                message: '다운로드 완료 이력을 모두 삭제할까요? (실제 저장된 파일은 삭제되지 않습니다)',
-                confirmLabel: '삭제',
+                title: l10n.clearHistoryDialogTitle,
+                message: l10n.clearHistoryDialogMessage,
+                confirmLabel: l10n.delete,
                 destructive: true,
               );
               if (confirm) {
@@ -407,11 +427,11 @@ class _MacosWindowToolbar extends ConsumerWidget {
       );
     }
 
-    return const cn.CNToolbar(
-      title: '설정',
+    return cn.CNToolbar(
+      title: l10n.navSettings,
       subtitle: 'GetComicsDL',
       style: cn.CNToolbarStyle.unified,
-      items: [
+      items: const [
         cn.CNToolbarSidebarToggle(),
         cn.CNToolbarSidebarTrackingSeparator(),
       ],
@@ -433,6 +453,7 @@ class _MacosSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     return Container(
       width: 186,
       color: palette.surfaceVariant.withValues(alpha: 0.72),
@@ -443,7 +464,7 @@ class _MacosSidebar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Text(
-              '보관함',
+              l10n.sidebarLibrary,
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -455,7 +476,7 @@ class _MacosSidebar extends StatelessWidget {
           const SizedBox(height: 6),
           _SidebarItem(
             icon: cupertino.CupertinoIcons.search,
-            label: '검색 & 큐',
+            label: l10n.navSearchQueue,
             badgeCount: activeCount,
             selected: selectedIndex == 0,
             onTap: () => onSelect(0),
@@ -463,14 +484,14 @@ class _MacosSidebar extends StatelessWidget {
           const SizedBox(height: 4),
           _SidebarItem(
             icon: cupertino.CupertinoIcons.clock,
-            label: '다운로드 이력',
+            label: l10n.navHistory,
             selected: selectedIndex == 1,
             onTap: () => onSelect(1),
           ),
           const SizedBox(height: 4),
           _SidebarItem(
             icon: cupertino.CupertinoIcons.gear,
-            label: '설정',
+            label: l10n.navSettings,
             selected: selectedIndex == 2,
             onTap: () => onSelect(2),
           ),
@@ -478,7 +499,7 @@ class _MacosSidebar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              'macOS Native UI',
+              l10n.macosNativeUi,
               style: TextStyle(
                 fontSize: 11,
                 color: palette.textSecondary,

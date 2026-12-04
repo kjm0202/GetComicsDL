@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n_extensions.dart';
 import '../../platform/desktop_platform.dart';
 import '../../state/core_providers.dart';
 import '../adaptive/adaptive.dart';
@@ -32,6 +33,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final entries = ref.watch(historyProvider);
     final filter = ref.watch(historyFilterProvider);
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     final style = UiStyleScope.of(context);
     final hasNativeWindowToolbar =
         style == UiStyle.macos && useMacosNativeWindowToolbar;
@@ -64,7 +66,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                 Expanded(
                   child: AdaptiveSearchField(
                     controller: _filterController,
-                    placeholder: '다운로드 이력 검색...',
+                    placeholder: l10n.historySearchPlaceholder,
                     onChanged: (val) =>
                         ref.read(historyFilterProvider.notifier).setFilter(val),
                     onClear: () =>
@@ -73,7 +75,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  '총 ${filtered.length}건',
+                  l10n.historyTotalCount(filtered.length),
                   style: TextStyle(
                     fontSize: 13.5,
                     color: palette.textPrimary,
@@ -82,24 +84,23 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                 ),
                 const SizedBox(width: 8),
                 AdaptiveIconButton(
-                  tooltip: '새로고침',
+                  tooltip: l10n.refresh,
                   onPressed: () => ref.read(historyProvider.notifier).refresh(),
                   icon: cupertino.CupertinoIcons.refresh,
                 ),
                 if (entries.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   AdaptiveButton(
-                    label: '이력 비우기',
+                    label: l10n.clearHistory,
                     icon: cupertino.CupertinoIcons.trash,
                     sfSymbol: 'trash',
                     variant: AdaptiveButtonVariant.text,
                     onPressed: () async {
                       final confirm = await showAdaptiveConfirmDialog(
                         context,
-                        title: '이력 전체 삭제',
-                        message:
-                            '다운로드 완료 이력을 모두 삭제할까요? (실제 저장된 파일은 삭제되지 않습니다)',
-                        confirmLabel: '삭제',
+                        title: l10n.clearHistoryDialogTitle,
+                        message: l10n.clearHistoryDialogMessage,
+                        confirmLabel: l10n.delete,
                         destructive: true,
                       );
                       if (confirm) {
@@ -115,7 +116,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           child: filtered.isEmpty
               ? Center(
                   child: Text(
-                    '다운로드 완료 이력이 없습니다.',
+                    l10n.emptyHistory,
                     style: TextStyle(
                       fontSize: 14,
                       color: palette.textSecondary,
@@ -192,7 +193,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              exists ? '파일 있음' : '이동/삭제됨',
+                              exists
+                                  ? l10n.fileExistsBadge
+                                  : l10n.fileMovedOrDeletedBadge,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: palette.textPrimary,
@@ -202,7 +205,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           ),
                           const SizedBox(width: 6),
                           AdaptiveIconButton(
-                            tooltip: '폴더 열기',
+                            tooltip: l10n.openFolderAction,
                             icon: cupertino.CupertinoIcons.folder_open,
                             onPressed: () =>
                                 DesktopPlatform.openFolderInFileManager(
@@ -210,7 +213,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                             ),
                           ),
                           AdaptiveIconButton(
-                            tooltip: '이력 삭제',
+                            tooltip: l10n.deleteHistoryTooltip,
                             icon: cupertino.CupertinoIcons.delete,
                             onPressed: () => ref
                                 .read(historyProvider.notifier)

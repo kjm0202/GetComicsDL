@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../l10n/core_messages.dart';
 import '../models/app_settings.dart';
 import '../models/comic_post.dart';
 import '../models/download_item.dart';
@@ -33,6 +34,8 @@ class _TaskOverrides {
       duplicatePolicy == null;
 }
 
+String _defaultSystemLocale() => Platform.localeName;
+
 /// Orchestrates queue persistence, mirror fallback, DMCA error handling,
 /// segmented downloads, duplicate skipping, and batch/per-file notifications.
 class DownloadManager {
@@ -41,17 +44,20 @@ class DownloadManager {
     MirrorResolverRegistry? resolverRegistry,
     NotificationService? notificationService,
     HttpClient? httpClient,
+    String Function()? systemLocaleProvider,
   })  : _store = store,
         _resolvers = resolverRegistry ?? MirrorResolverRegistry(),
         _notifications = notificationService ?? const NoopNotificationService(),
         _httpClient = httpClient ?? HttpClient(),
-        _ownsHttpClient = httpClient == null;
+        _ownsHttpClient = httpClient == null,
+        _systemLocaleProvider = systemLocaleProvider ?? _defaultSystemLocale;
 
   final AppStateStore _store;
   final MirrorResolverRegistry _resolvers;
   final NotificationService _notifications;
   final HttpClient _httpClient;
   final bool _ownsHttpClient;
+  final String Function() _systemLocaleProvider;
 
   late AppSettings _settings;
   late ConnectionPoolGate _gate;
@@ -74,6 +80,10 @@ class DownloadManager {
   Future<void> _enqueueTail = Future<void>.value();
 
   AppSettings get settings => _settings;
+  CoreMessages get messages => CoreMessages.resolve(
+        _initialized ? _settings.languageCode : null,
+        systemLocale: _systemLocaleProvider(),
+      );
   List<DownloadTask> get tasks => List<DownloadTask>.unmodifiable(_tasks);
   Stream<List<DownloadTask>> get tasksStream => _tasksController.stream;
   Stream<List<HistoryEntry>> get historyStream => _historyController.stream;
@@ -119,7 +129,7 @@ class DownloadManager {
   /// batch summary notification if all queued tasks have already settled.
   void endBatch() {
     if (_batchDepth == 0) {
-      throw StateError('beginBatch/endBatch 불균형');
+      throw StateError('Unbalanced beginBatch/endBatch call');
     }
     _batchDepth--;
     if (_batchDepth == 0) {
@@ -441,7 +451,7 @@ class DownloadManager {
       if (completedBefore && dupPolicy == DuplicatePolicy.skip) {
         task = task.copyWith(
           status: DownloadStatus.skippedDuplicate,
-          errorSummary: '이미 다운로드 완료된 항목입니다 (건너뜀)',
+          errorSummary: messages.alreadyCompletedSkipped,
           updatedAt: DateTime.now(),
         );
         await _updateTask(task);
@@ -469,7 +479,7 @@ class DownloadManager {
                 MirrorSupport.deadHost => MirrorFailureReason.deadHost,
                 _ => MirrorFailureReason.unsupported,
               },
-              message: '${mirror.host.displayName}은(는) 자동 다운로드 미지원(브라우저 필요)',
+              message: messages.mirrorRequiresBrowser(mirror.host.displayName),
               timestamp: DateTime.now(),
             ),
           );
@@ -538,7 +548,7 @@ class DownloadManager {
                 status: DownloadStatus.skippedDuplicate,
                 resolvedFileName: p.basename(dupRes.resolvedPath),
                 targetPath: dupRes.resolvedPath,
-                errorSummary: '동일 파일이 이미 존재하여 건너뛰었습니다',
+                errorSummary: messages.duplicateFileExistsSkipped,
                 updatedAt: DateTime.now(),
               ),
             );
@@ -637,7 +647,7 @@ class DownloadManager {
           if (_settings.notificationMode == NotificationMode.perFile) {
             await _notifications.notify(
               DownloadNotificationEvent(
-                title: '다운로드 완료',
+                title: messages.notificationDownloadCompleteTitle,
                 body: '${p.basename(finalTargetPath)} (${_formatBytes(finalBytes)})',
                 targetDirectory: p.dirname(finalTargetPath),
                 isBatchSummary: false,
@@ -804,16 +814,15 @@ class DownloadManager {
     return DownloadStatus.failedBrowserRequired;
   }
 
-  static String _buildFailureSummary(
+  String _buildFailureSummary(
     DownloadStatus status,
     List<MirrorAttempt> attempts,
   ) {
-    if (attempts.isEmpty) return '사용 가능한 다운로드 링크가 없습니다';
+    if (attempts.isEmpty) return messages.noDownloadLinksAvailable;
     return switch (status) {
-      DownloadStatus.failedDmca =>
-        'DMCA 또는 삭제로 인해 모든 자동 미러에서 다운로드할 수 없습니다',
+      DownloadStatus.failedDmca => messages.allMirrorsDmcaOrRemoved,
       DownloadStatus.failedBrowserRequired =>
-        '로그인/브라우저 인증이 필요한 미러만 남아 있습니다',
+        messages.onlyBrowserAuthMirrorsRemain,
       _ => attempts.last.message,
     };
   }
@@ -872,8 +881,12 @@ class DownloadManager {
         unawaited(
           _notifications.notify(
             DownloadNotificationEvent(
-              title: '다운로드 배치 종료',
-              body: '성공 ${completed.length}개 · 실패/DMCA $dmcaOrFailed개 · 건너뜀 $skipped개',
+              title: messages.notificationBatchEndedTitle,
+              body: messages.notificationBatchEndedBody(
+                completed.length,
+                dmcaOrFailed,
+                skipped,
+              ),
               targetDirectory: _settings.downloadDirectory,
               isBatchSummary: true,
               hasFailures: true,
@@ -890,14 +903,19 @@ class DownloadManager {
 
     final parts = <String>[
       if (completed.isNotEmpty)
-        '완료 ${completed.length}개 (${_formatBytes(totalBytes)})',
-      if (skipped > 0) '중복 건너뜀 $skipped개',
-      if (dmcaOrFailed > 0) '실패/DMCA $dmcaOrFailed개',
+        messages.notificationCompletedCount(
+          completed.length,
+          _formatBytes(totalBytes),
+        ),
+      if (skipped > 0) messages.notificationSkippedCount(skipped),
+      if (dmcaOrFailed > 0) messages.notificationFailedCount(dmcaOrFailed),
     ];
     unawaited(
       _notifications.notify(
         DownloadNotificationEvent(
-          title: dmcaOrFailed > 0 ? '다운로드 완료 (일부 실패)' : '다운로드 완료',
+          title: dmcaOrFailed > 0
+              ? messages.notificationDownloadPartialFailTitle
+              : messages.notificationDownloadCompleteTitle,
           body: parts.join(' · '),
           targetDirectory: _settings.downloadDirectory,
           isBatchSummary: true,

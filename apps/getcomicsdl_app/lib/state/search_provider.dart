@@ -4,6 +4,8 @@ import 'package:getcomics_core/getcomics_core.dart';
 import 'core_providers.dart';
 import 'selection_provider.dart';
 
+enum SearchErrorKind { searchFailed, loadMoreFailed }
+
 class SearchState {
   const SearchState({
     this.query = '',
@@ -13,7 +15,8 @@ class SearchState {
     this.totalItems = 0,
     this.isLoading = false,
     this.isLoadingMore = false,
-    this.error,
+    this.errorKind,
+    this.errorDetail,
   });
 
   final String query;
@@ -23,9 +26,11 @@ class SearchState {
   final int totalItems;
   final bool isLoading;
   final bool isLoadingMore;
-  final String? error;
+  final SearchErrorKind? errorKind;
+  final String? errorDetail;
 
   bool get hasNextPage => page > 0 && page < totalPages;
+  bool get hasError => errorKind != null;
 
   SearchState copyWith({
     String? query,
@@ -35,7 +40,8 @@ class SearchState {
     int? totalItems,
     bool? isLoading,
     bool? isLoadingMore,
-    String? error,
+    SearchErrorKind? errorKind,
+    String? errorDetail,
     bool clearError = false,
   }) =>
       SearchState(
@@ -46,7 +52,8 @@ class SearchState {
         totalItems: totalItems ?? this.totalItems,
         isLoading: isLoading ?? this.isLoading,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-        error: clearError ? null : (error ?? this.error),
+        errorKind: clearError ? null : (errorKind ?? this.errorKind),
+        errorDetail: clearError ? null : (errorDetail ?? this.errorDetail),
       );
 }
 
@@ -79,7 +86,8 @@ class SearchNotifier extends Notifier<SearchState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: '검색 중 오류가 발생했습니다: $e',
+        errorKind: SearchErrorKind.searchFailed,
+        errorDetail: '$e',
       );
     }
   }
@@ -108,7 +116,8 @@ class SearchNotifier extends Notifier<SearchState> {
     } catch (e) {
       state = state.copyWith(
         isLoadingMore: false,
-        error: '추가 페이지를 불러오지 못했습니다: $e',
+        errorKind: SearchErrorKind.loadMoreFailed,
+        errorDetail: '$e',
       );
     }
   }

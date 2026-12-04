@@ -19,6 +19,8 @@ dependencies:
   fluent_ui: ^4.18.1
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_local_notifications: ^23.0.4
   flutter_riverpod: ^3.5.0
   getcomics_core: any
@@ -35,6 +37,7 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/app_icon.png

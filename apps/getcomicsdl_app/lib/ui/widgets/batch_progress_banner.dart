@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_extensions.dart';
 import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../adaptive/adaptive.dart';
@@ -13,13 +15,14 @@ import '../platform_style.dart';
 class BatchProgressBanner extends ConsumerWidget {
   const BatchProgressBanner({super.key});
 
-  static String _phaseLabel(BatchPhase phase) => switch (phase) {
-        BatchPhase.idle => '대기',
-        BatchPhase.crawling => '검색 결과 수집 중',
-        BatchPhase.draining => '배치 다운로드 진행 중',
-        BatchPhase.completed => '배치 완료',
-        BatchPhase.cancelled => '배치 취소됨',
-        BatchPhase.failed => '배치 오류',
+  static String _phaseLabel(BatchPhase phase, AppLocalizations l10n) =>
+      switch (phase) {
+        BatchPhase.idle => l10n.batchPhaseIdle,
+        BatchPhase.crawling => l10n.batchPhaseCrawling,
+        BatchPhase.draining => l10n.batchPhaseDraining,
+        BatchPhase.completed => l10n.batchPhaseCompleted,
+        BatchPhase.cancelled => l10n.batchPhaseCancelled,
+        BatchPhase.failed => l10n.batchPhaseFailed,
       };
 
   static Color _phaseColor(BatchPhase phase, AdaptivePalette palette) =>
@@ -62,6 +65,7 @@ class BatchProgressBanner extends ConsumerWidget {
         duplicate;
 
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     final phaseColor = _phaseColor(batch.phase, palette);
     final notifier = ref.read(batchProvider.notifier);
 
@@ -94,7 +98,7 @@ class BatchProgressBanner extends ConsumerWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        '배치: "${batch.query}"',
+                        l10n.batchBannerTitle(batch.query),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
@@ -112,7 +116,7 @@ class BatchProgressBanner extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          _phaseLabel(batch.phase),
+                          _phaseLabel(batch.phase, l10n),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -141,14 +145,16 @@ class BatchProgressBanner extends ConsumerWidget {
                   children: [
                     if (batch.pageErrors.isNotEmpty)
                       AdaptiveButton(
-                        label: '페이지 오류 (${batch.pageErrors.length})',
+                        label: l10n.batchPageErrorsButton(
+                          batch.pageErrors.length,
+                        ),
                         variant: AdaptiveButtonVariant.text,
                         useNativeControl: false,
                         onPressed: () => _showPageErrors(context, batch),
                       ),
                     if (batch.isCrawling)
                       AdaptiveButton(
-                        label: '수집 중단',
+                        label: l10n.batchStopCrawling,
                         icon: cupertino.CupertinoIcons.stop_circle,
                         variant: AdaptiveButtonVariant.outlined,
                         useNativeControl: false,
@@ -156,16 +162,16 @@ class BatchProgressBanner extends ConsumerWidget {
                       ),
                     if (batch.isRunning)
                       AdaptiveButton(
-                        label: '배치 취소',
+                        label: l10n.batchCancelButton,
                         icon: cupertino.CupertinoIcons.xmark_circle,
                         variant: AdaptiveButtonVariant.outlined,
                         useNativeControl: false,
                         onPressed: () async {
                           final confirm = await showAdaptiveConfirmDialog(
                             context,
-                            title: '배치 다운로드 취소',
-                            message: '검색 결과 수집과 현재 배치의 남은 다운로드를 모두 취소할까요?',
-                            confirmLabel: '취소하기',
+                            title: l10n.batchCancelDialogTitle,
+                            message: l10n.batchCancelDialogMessage,
+                            confirmLabel: l10n.batchCancelConfirm,
                             destructive: true,
                           );
                           if (!confirm || !context.mounted) return;
@@ -180,7 +186,7 @@ class BatchProgressBanner extends ConsumerWidget {
                       ),
                     if (!batch.isRunning)
                       AdaptiveButton(
-                        label: '닫기',
+                        label: l10n.close,
                         variant: AdaptiveButtonVariant.text,
                         useNativeControl: false,
                         onPressed: notifier.dismiss,
@@ -197,9 +203,13 @@ class BatchProgressBanner extends ConsumerWidget {
               runSpacing: 4,
               children: [
                 Text(
-                  '페이지 ${batch.pagesFetched}/${batch.totalPages ?? '?'} · '
-                  '발견 ${batch.discoveredPosts}게시물 / ${batch.discoveredFiles}파일 · '
-                  '큐 등록 ${batch.enqueuedFiles}개',
+                  l10n.batchCrawlSummary(
+                    batch.pagesFetched,
+                    '${batch.totalPages ?? '?'}',
+                    batch.discoveredPosts,
+                    batch.discoveredFiles,
+                    batch.enqueuedFiles,
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     color: palette.textPrimary,
@@ -207,8 +217,8 @@ class BatchProgressBanner extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  '완료 $completed · 진행/대기 $active · 건너뜀 $skipped · 실패 $failed'
-                  '${cancelled > 0 ? ' · 취소 $cancelled' : ''}',
+                  '${l10n.batchDownloadSummary(completed, active, skipped, failed)}'
+                  '${cancelled > 0 ? l10n.batchCancelledCountSuffix(cancelled) : ''}',
                   style: TextStyle(
                     fontSize: 12,
                     color: palette.textSecondary,
@@ -241,9 +251,10 @@ class BatchProgressBanner extends ConsumerWidget {
 
   void _showPageErrors(BuildContext context, BatchDownloadProgress batch) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     showAdaptiveDetailDialog(
       context,
-      title: '배치 페이지 수집 오류 (${batch.pageErrors.length}건)',
+      title: l10n.batchPageErrorsDialogTitle(batch.pageErrors.length),
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -253,7 +264,7 @@ class BatchProgressBanner extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Text(
-                  '${err.page}페이지'
+                  '${l10n.batchPageErrorLine(err.page)}'
                   '${err.statusCode != null ? ' (HTTP ${err.statusCode})' : ''}: '
                   '${err.message}',
                   style: TextStyle(

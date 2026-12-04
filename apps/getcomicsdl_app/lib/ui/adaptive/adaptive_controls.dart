@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:yaru/yaru.dart' as yaru;
 
+import '../../l10n/l10n_extensions.dart';
 import '../platform_style.dart';
 
 enum AdaptiveButtonVariant { primary, tonal, outlined, text }
@@ -599,7 +600,7 @@ class AdaptiveDropdown<T> extends StatelessWidget {
                 ],
                 cancelButton: cupertino.CupertinoActionSheetAction(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
               ),
             );

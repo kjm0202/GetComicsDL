@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../../l10n/l10n_extensions.dart';
 import '../../platform/desktop_platform.dart';
 import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
@@ -28,6 +29,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
     final manager = ref.watch(downloadManagerProvider);
     final tasks = tasksAsync.value ?? manager.tasks;
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
 
     final filtered = tasks.where((t) {
       return switch (_filter) {
@@ -72,7 +74,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
               Row(
                 children: [
                   Text(
-                    '다운로드 큐 (${tasks.length})',
+                    l10n.downloadQueueTitle(tasks.length),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -83,15 +85,15 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                   const Spacer(),
                   if (retryableFailedCount > 0)
                     AdaptiveIconButton(
-                      tooltip: '실패 항목 모두 재시도 ($retryableFailedCount건)',
+                      tooltip: l10n.retryAllFailedTooltip(retryableFailedCount),
                       icon: cupertino.CupertinoIcons.refresh_circled,
                       onPressed: () async {
                         final count = await manager.retryAllFailed();
                         if (context.mounted && count > 0) {
                           showAdaptiveBanner(
                             context,
-                            title: '실패 항목 재시도',
-                            message: '$count개 항목을 다시 큐에 등록했습니다.',
+                            title: l10n.retryAllFailedBannerTitle,
+                            message: l10n.retryAllFailedBannerMessage(count),
                             duration: const Duration(seconds: 2),
                           );
                         }
@@ -99,27 +101,26 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                     ),
                   if (activeCount > 0)
                     AdaptiveIconButton(
-                      tooltip: '모두 일시정지',
+                      tooltip: l10n.pauseAllTooltip,
                       icon: cupertino.CupertinoIcons.pause_circle,
                       onPressed: manager.pauseAll,
                     ),
                   if (pausedCount > 0)
                     AdaptiveIconButton(
-                      tooltip: '모두 재개',
+                      tooltip: l10n.resumeAllTooltip,
                       icon: cupertino.CupertinoIcons.play_circle,
                       onPressed: manager.resumeAll,
                     ),
                   if (nonTerminalCount > 0)
                     AdaptiveIconButton(
-                      tooltip: '진행/대기 항목 모두 취소',
+                      tooltip: l10n.cancelAllActiveTooltip,
                       icon: cupertino.CupertinoIcons.xmark_circle,
                       onPressed: () async {
                         final confirm = await showAdaptiveConfirmDialog(
                           context,
-                          title: '다운로드 큐 전체 취소',
-                          message:
-                              '진행 중이거나 대기 중인 $nonTerminalCount개 항목을 모두 취소할까요?',
-                          confirmLabel: '모두 취소',
+                          title: l10n.cancelAllDialogTitle,
+                          message: l10n.cancelAllDialogMessage(nonTerminalCount),
+                          confirmLabel: l10n.cancelAllConfirm,
                           destructive: true,
                         );
                         if (!confirm) return;
@@ -128,7 +129,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                       },
                     ),
                   AdaptiveIconButton(
-                    tooltip: '완료/건너뜀/취소 정리',
+                    tooltip: l10n.clearCompletedTooltip,
                     icon: cupertino.CupertinoIcons.trash,
                     onPressed: manager.clearCompleted,
                   ),
@@ -143,7 +144,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                 Row(
                   children: [
                     Text(
-                      '처리 완료 $terminalCount / ${tasks.length}건',
+                      l10n.queueProgressSummary(terminalCount, tasks.length),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: palette.textSecondary,
@@ -170,34 +171,34 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
                 child: Row(
                   children: [
                     AdaptiveFilterChip(
-                      label: '전체',
+                      label: l10n.filterAll,
                       selected: _filter == _QueueFilter.all,
                       onTap: () => setState(() => _filter = _QueueFilter.all),
                     ),
                     const SizedBox(width: 6),
                     AdaptiveFilterChip(
-                      label: '진행 중 ($activeCount)',
+                      label: l10n.filterActive(activeCount),
                       selected: _filter == _QueueFilter.active,
                       onTap: () =>
                           setState(() => _filter = _QueueFilter.active),
                     ),
                     const SizedBox(width: 6),
                     AdaptiveFilterChip(
-                      label: '대기/정지',
+                      label: l10n.filterQueuedPaused,
                       selected: _filter == _QueueFilter.queued,
                       onTap: () =>
                           setState(() => _filter = _QueueFilter.queued),
                     ),
                     const SizedBox(width: 6),
                     AdaptiveFilterChip(
-                      label: '완료',
+                      label: l10n.filterCompleted,
                       selected: _filter == _QueueFilter.completed,
                       onTap: () =>
                           setState(() => _filter = _QueueFilter.completed),
                     ),
                     const SizedBox(width: 6),
                     AdaptiveFilterChip(
-                      label: '실패/DMCA ($failedCount)',
+                      label: l10n.filterFailed(failedCount),
                       selected: _filter == _QueueFilter.failed,
                       onTap: () =>
                           setState(() => _filter = _QueueFilter.failed),
@@ -212,7 +213,7 @@ class _DownloadPanelState extends ConsumerState<DownloadPanel> {
           child: filtered.isEmpty
               ? Center(
                   child: Text(
-                    '해당 상태의 다운로드가 없습니다.',
+                    l10n.emptyQueueForFilter,
                     style: TextStyle(
                       fontSize: 13.5,
                       color: palette.textSecondary,
@@ -256,6 +257,7 @@ class _DownloadTaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     final statusColor = UiFormatters.statusColor(task.status, palette);
     final displayName = task.resolvedFileName ?? task.itemLabel;
     final progress = task.progress;
@@ -289,7 +291,7 @@ class _DownloadTaskTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  UiFormatters.statusLabel(task),
+                  UiFormatters.statusLabel(task, l10n),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -326,7 +328,7 @@ class _DownloadTaskTile extends StatelessWidget {
                   Flexible(
                     child: Text(
                       '${UiFormatters.formatSpeed(task.bytesPerSecond)}'
-                      '${task.estimatedRemaining != null ? " · ${UiFormatters.formatEta(task.estimatedRemaining)}" : ""}',
+                      '${task.estimatedRemaining != null ? " · ${UiFormatters.formatEta(task.estimatedRemaining, l10n)}" : ""}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
@@ -374,7 +376,7 @@ class _DownloadTaskTile extends StatelessWidget {
               children: [
                 if (task.status.isActive)
                   AdaptiveButton(
-                    label: '일시정지',
+                    label: l10n.pauseAction,
                     icon: cupertino.CupertinoIcons.pause,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
@@ -382,7 +384,7 @@ class _DownloadTaskTile extends StatelessWidget {
                   ),
                 if (task.status == DownloadStatus.paused)
                   AdaptiveButton(
-                    label: '재개',
+                    label: l10n.resumeAction,
                     icon: cupertino.CupertinoIcons.play,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
@@ -390,7 +392,7 @@ class _DownloadTaskTile extends StatelessWidget {
                   ),
                 if (!task.status.isTerminal)
                   AdaptiveButton(
-                    label: '취소',
+                    label: l10n.cancelAction,
                     icon: cupertino.CupertinoIcons.xmark,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
@@ -399,7 +401,7 @@ class _DownloadTaskTile extends StatelessWidget {
                 if (task.status == DownloadStatus.completed &&
                     task.targetPath != null)
                   AdaptiveButton(
-                    label: '폴더 열기',
+                    label: l10n.openFolderAction,
                     icon: cupertino.CupertinoIcons.folder_open,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
@@ -409,21 +411,21 @@ class _DownloadTaskTile extends StatelessWidget {
                 if (task.status.isFailed) ...[
                   if (task.attempts.isNotEmpty)
                     AdaptiveButton(
-                      label: '실패 상세',
+                      label: l10n.failureDetailsAction,
                       icon: cupertino.CupertinoIcons.info_circle,
                       variant: AdaptiveButtonVariant.text,
                       useNativeControl: false,
                       onPressed: () => _showFailureDetailsDialog(context, task),
                     ),
                   AdaptiveButton(
-                    label: '브라우저',
+                    label: l10n.browserAction,
                     icon: cupertino.CupertinoIcons.arrow_up_right_square,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
                     onPressed: () => DesktopPlatform.openExternalUrl(task.postUrl),
                   ),
                   AdaptiveButton(
-                    label: '재시도',
+                    label: l10n.retryAction,
                     icon: cupertino.CupertinoIcons.refresh,
                     variant: AdaptiveButtonVariant.text,
                     useNativeControl: false,
@@ -440,10 +442,11 @@ class _DownloadTaskTile extends StatelessWidget {
 
   void _showFailureDetailsDialog(BuildContext context, DownloadTask task) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     showAdaptiveDetailDialog(
       context,
-      title: '미러 시도 내역 — ${task.itemLabel}',
-      secondaryActionLabel: '게시물 브라우저 열기',
+      title: l10n.failureDetailsTitle(task.itemLabel),
+      secondaryActionLabel: l10n.openPostBrowserAction,
       onSecondaryAction: () => DesktopPlatform.openExternalUrl(task.postUrl),
       body: SingleChildScrollView(
         child: Column(

@@ -1,0 +1,575 @@
+{
+  "@@locale": "en",
+
+  "navSearchQueue": "Search & Queue",
+  "navSearchQueueShort": "Search/Queue",
+  "navHistory": "Download History",
+  "navHistoryShort": "History",
+  "navSettings": "Settings",
+  "sidebarLibrary": "Library",
+  "macosNativeUi": "macOS Native UI",
+  "searchComicsPlaceholder": "Search comics",
+  "searchTitleOrKeywordPlaceholder": "Title or keyword",
+  "clearSearchTooltip": "Clear search",
+  "searchButton": "Search",
+  "initializingMessage": "Initializing storage and download queue...",
+  "initializationError": "Initialization error: {error}",
+  "@initializationError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "openFolderAction": "Open Folder",
+
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "close": "Close",
+  "delete": "Delete",
+  "refresh": "Refresh",
+
+  "settingsLanguageSection": "Language",
+  "settingsAppLanguageTitle": "App Language",
+  "settingsAppLanguageSubtitle": "Follows the OS language on first launch (falls back to English)",
+  "languageSystem": "System Default",
+  "languageEnglish": "English",
+  "languageKorean": "한국어",
+
+  "settingsUiStyleSection": "UI Style (Platform Native Theme)",
+  "settingsDesktopToolkitTitle": "Desktop UI Toolkit",
+  "settingsDesktopToolkitSubtitle": "Switch between macOS (Cupertino Native), Windows (Fluent UI), and Linux (Yaru) styles live",
+
+  "settingsStorageSection": "Storage Path & File Organization",
+  "settingsDefaultFolder": "Default Download Folder",
+  "settingsChooseFolder": "Choose Folder",
+  "settingsSelectThisFolder": "Select This Folder",
+  "settingsFolderOrganizeRule": "Folder Organization Rule",
+  "settingsDuplicatePolicy": "Duplicate File Policy",
+
+  "organizeFlat": "Single Folder",
+  "organizeByQuery": "By Search Query",
+  "organizeByPost": "By Post",
+  "organizeByQueryAndPost": "By Query / Post",
+
+  "duplicateSkip": "Skip",
+  "duplicateOverwrite": "Overwrite",
+  "duplicateRename": "Rename with Number",
+
+  "settingsMultiConnSection": "High-Speed Multi-Connection Downloads",
+  "settingsMaxConcurrentFiles": "Concurrent file downloads: {count}",
+  "@settingsMaxConcurrentFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSegmentsPerFile": "Connections (threads) per file: {count}",
+  "@settingsSegmentsPerFile": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSegmentsSubtitle": "Downloads in parallel segments when the server supports Range 206 (auto-falls back to single connection on HTTP 429)",
+  "settingsMinSegmentedMb": "Minimum file size for segmented download: {mb} MB",
+  "@settingsMinSegmentedMb": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAutoResumeOnStartup": "Automatically resume interrupted downloads on startup",
+
+  "settingsNotificationSection": "Download Completion Notifications",
+  "settingsNotificationMode": "Notification Mode",
+  "notificationBatchSummary": "Summary when queue finishes",
+  "notificationPerFile": "Per completed file",
+  "notificationOff": "Off",
+  "settingsNotifyOnFailure": "Include failed/DMCA items in notifications",
+  "settingsNotifyOnlyBackground": "OS notification only in background (in-app banner when focused)",
+  "settingsNotificationSound": "Play notification sound",
+  "settingsSendTestNotification": "Send Test Notification",
+  "testNotificationTitle": "GetComicsDL Test Notification",
+  "testNotificationBody": "Download completion OS notifications are working properly.",
+  "settingsMirrorPrioritySection": "Mirror Priority (Drag to Reorder)",
+
+  "searchFieldPlaceholder": "Search keywords (e.g., Batman, Spider-Man, Saga)",
+  "searchToolbarPlaceholder": "Search keywords (Batman, Saga...)",
+  "organizeDropdownLabel": "Organize: {mode}",
+  "@organizeDropdownLabel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "organizeToolbarLabel": "Organize",
+  "organizeToolbarTooltip": "Organize: {mode}",
+  "@organizeToolbarTooltip": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "selectAll": "Select All",
+  "deselectAll": "Deselect All",
+  "selectAllTooltip": "Select all loaded items",
+  "deselectAllTooltip": "Clear all selections",
+  "resultsCountSummary": "{loaded} of {total} results",
+  "@resultsCountSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadSelectedWithCount": "Download Selected ({count} {count, plural, =1{file} other{files}})",
+  "@downloadSelectedWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadSelectedLabel": "Download Selected",
+  "downloadSelectedTooltip": "Download selected ({count} {count, plural, =1{file} other{files}})",
+  "@downloadSelectedTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchDownload": "Batch Download",
+  "batchRunning": "Batch Running",
+  "batchDownloadTooltip": "Automatically batch-download all pages for the current search query",
+  "enqueuedBannerTitle": "Added to Download Queue",
+  "enqueuedBannerMessage": "Added {count} {count, plural, =1{file} other{files}} to the download queue.",
+  "@enqueuedBannerMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchErrorBannerTitle": "Batch Download Error",
+  "emptySearchHintToolbar": "Enter keywords in the toolbar search bar (⌘F) to find comics.",
+  "emptySearchHintDefault": "Enter keywords in the search bar above to find comics.",
+  "noSearchResults": "No search results found for \"{query}\".",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "loadMorePages": "Load More (Page {page}/{totalPages})",
+  "@loadMorePages": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "totalPages": {
+        "type": "int"
+      }
+    }
+  },
+  "searchErrorMessage": "An error occurred while searching: {error}",
+  "@searchErrorMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadMoreErrorMessage": "Failed to load more pages: {error}",
+  "@loadMoreErrorMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedFilesSubtitle": "{count} {count, plural, =1{file} other{files}} selected · {organizeMode}",
+  "@selectedFilesSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "organizeMode": {
+        "type": "String"
+      }
+    }
+  },
+  "searchingStatus": "Searching...",
+
+  "openPostInBrowserTooltip": "Open post in browser",
+  "fileCountChip": "{count} {count, plural, =1{file} other{files}}",
+  "@fileCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCompletedBadge": "Downloaded",
+  "partialCompletedBadge": "Partial ({completed}/{total})",
+  "@partialCompletedBadge": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noSupportedMirrorsBadge": "No auto mirrors (browser/login required)",
+  "collapseFilesTooltip": "Collapse file list",
+  "expandFilesTooltip": "Expand to select individual files",
+  "itemCompletedBadge": "Completed",
+
+  "downloadQueueTitle": "Download Queue ({count})",
+  "@downloadQueueTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retryAllFailedTooltip": "Retry all failed items ({count})",
+  "@retryAllFailedTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retryAllFailedBannerTitle": "Retrying Failed Items",
+  "retryAllFailedBannerMessage": "Re-queued {count} {count, plural, =1{item} other{items}}.",
+  "@retryAllFailedBannerMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseAllTooltip": "Pause all",
+  "resumeAllTooltip": "Resume all",
+  "cancelAllActiveTooltip": "Cancel all active/queued items",
+  "cancelAllDialogTitle": "Cancel Entire Download Queue",
+  "cancelAllDialogMessage": "Cancel all {count} active or queued {count, plural, =1{item} other{items}}?",
+  "@cancelAllDialogMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelAllConfirm": "Cancel All",
+  "clearCompletedTooltip": "Clear completed/skipped/cancelled",
+  "queueProgressSummary": "Processed {done} / {total}",
+  "@queueProgressSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterActive": "Active ({count})",
+  "@filterActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterQueuedPaused": "Queued/Paused",
+  "filterCompleted": "Completed",
+  "filterFailed": "Failed/DMCA ({count})",
+  "@filterFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyQueueForFilter": "No downloads in this status.",
+  "pauseAction": "Pause",
+  "resumeAction": "Resume",
+  "cancelAction": "Cancel",
+  "failureDetailsAction": "Failure Details",
+  "browserAction": "Browser",
+  "retryAction": "Retry",
+  "failureDetailsTitle": "Mirror Attempts — {itemLabel}",
+  "@failureDetailsTitle": {
+    "placeholders": {
+      "itemLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "openPostBrowserAction": "Open Post in Browser",
+
+  "etaSeconds": "{seconds}s left",
+  "@etaSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "etaMinutesSeconds": "{minutes}m {seconds}s left",
+  "@etaMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "etaHoursMinutes": "{hours}h {minutes}m left",
+  "@etaHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "statusQueued": "Queued",
+  "statusResolving": "Resolving ({host})",
+  "@statusResolving": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "statusDownloadingFallback": "Downloading",
+  "statusDownloadingSegmented": "{host} · {threads} threads",
+  "@statusDownloadingSegmented": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "threads": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDownloadingSingle": "{host} · Single",
+  "@statusDownloadingSingle": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCompleted": "Completed ({host})",
+  "@statusCompleted": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPaused": "Paused",
+  "statusSkippedDuplicate": "Skipped (Duplicate)",
+  "statusFailedDmca": "DMCA / Removed",
+  "statusFailedBrowserRequired": "Browser Auth Required",
+  "statusFailedRetryable": "Failed (Retryable)",
+  "statusCancelled": "Cancelled",
+
+  "historySearchPlaceholder": "Search download history...",
+  "historyTotalCount": "Total {count}",
+  "@historyTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearHistory": "Clear History",
+  "clearHistoryTooltip": "Clear all history",
+  "clearHistoryDialogTitle": "Clear All History",
+  "clearHistoryDialogMessage": "Clear all completed download history entries? (Downloaded files on disk will not be deleted)",
+  "emptyHistory": "No completed download history yet.",
+  "fileExistsBadge": "File Exists",
+  "fileMovedOrDeletedBadge": "Moved/Deleted",
+  "deleteHistoryTooltip": "Delete Entry",
+
+  "batchDialogTitle": "Batch Download",
+  "batchDialogQuery": "Query: \"{query}\"",
+  "@batchDialogQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "batchDialogEstimate": "Estimated results: ~{items} items · {pages} pages",
+  "@batchDialogEstimate": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "batchStartPage": "Start Page",
+  "batchMaxPages": "Max Pages",
+  "batchMaxPagesHint": "All",
+  "batchMaxPosts": "Max Posts",
+  "batchMaxPostsHint": "Unlimited",
+  "batchPerPage": "Per Page (1–100)",
+  "batchPageDelayMs": "Page Request Delay (ms)",
+  "batchOrganizeMode": "Folder Organization",
+  "batchSkipCompleted": "Skip already completed items",
+  "batchSkipUnsupported": "Skip items with only unsupported mirrors",
+  "batchSaveLocationSummary": "Save to: {dir} · Duplicate policy: {policy}",
+  "@batchSaveLocationSummary": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "batchStartButton": "Start Batch Download",
+  "batchEmptyQueryError": "Search query is empty.",
+  "batchRangeMinError": "{label}: enter an integer ≥ {min}.",
+  "@batchRangeMinError": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "batchRangeMinMaxError": "{label}: enter an integer between {min} and {max}.",
+  "@batchRangeMinMaxError": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+
+  "batchPhaseIdle": "Idle",
+  "batchPhaseCrawling": "Collecting search results",
+  "batchPhaseDraining": "Batch downloading",
+  "batchPhaseCompleted": "Batch Complete",
+  "batchPhaseCancelled": "Batch Cancelled",
+  "batchPhaseFailed": "Batch Error",
+  "batchBannerTitle": "Batch: \"{query}\"",
+  "@batchBannerTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "batchPageErrorsButton": "Page Errors ({count})",
+  "@batchPageErrorsButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchStopCrawling": "Stop Crawling",
+  "batchCancelButton": "Cancel Batch",
+  "batchCancelDialogTitle": "Cancel Batch Download",
+  "batchCancelDialogMessage": "Stop collecting search results and cancel all remaining downloads in this batch?",
+  "batchCancelConfirm": "Cancel Batch",
+  "batchCrawlSummary": "Pages {fetched}/{total} · Found {posts} posts / {files} files · Queued {enqueued}",
+  "@batchCrawlSummary": {
+    "placeholders": {
+      "fetched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      },
+      "posts": {
+        "type": "int"
+      },
+      "files": {
+        "type": "int"
+      },
+      "enqueued": {
+        "type": "int"
+      }
+    }
+  },
+  "batchDownloadSummary": "Done {completed} · Active/Queued {active} · Skipped {skipped} · Failed {failed}",
+  "@batchDownloadSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "batchCancelledCountSuffix": " · Cancelled {cancelled}",
+  "@batchCancelledCountSuffix": {
+    "placeholders": {
+      "cancelled": {
+        "type": "int"
+      }
+    }
+  },
+  "batchPageErrorsDialogTitle": "Batch Page Fetch Errors ({count})",
+  "@batchPageErrorsDialogTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchPageErrorLine": "Page {page}",
+  "@batchPageErrorLine": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
+}

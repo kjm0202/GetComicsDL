@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 
+import '../../l10n/l10n_extensions.dart';
 import '../../state/batch_provider.dart';
 import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
@@ -61,10 +62,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ref.read(selectionProvider.notifier).clear();
 
     if (mounted) {
+      final l10n = context.l10n;
       showAdaptiveBanner(
         context,
-        title: '다운로드 큐 추가',
-        message: '${created.length}개 파일을 다운로드 큐에 추가했습니다.',
+        title: l10n.enqueuedBannerTitle,
+        message: l10n.enqueuedBannerMessage(created.length),
         duration: const Duration(seconds: 2),
       );
     }
@@ -93,7 +95,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         if (mounted) {
           showAdaptiveBanner(
             context,
-            title: '배치 다운로드 오류',
+            title: context.l10n.batchErrorBannerTitle,
             message: '$e',
           );
         }
@@ -236,16 +238,17 @@ class _FullWidthSearchHeader extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final l10n = context.l10n;
           final searchField = AdaptiveSearchField(
             controller: controller,
             focusNode: focusNode,
-            placeholder: '키워드 검색 (예: Batman, Spider-Man, Saga)',
+            placeholder: l10n.searchFieldPlaceholder,
             onChanged: (_) => onTextChanged(),
             onSubmitted: (_) => onSearch(),
             onClear: onTextChanged,
           );
           final searchBtn = AdaptiveButton(
-            label: '검색',
+            label: l10n.searchButton,
             icon: cupertino.CupertinoIcons.search,
             sfSymbol: 'magnifyingglass',
             variant: AdaptiveButtonVariant.primary,
@@ -257,20 +260,20 @@ class _FullWidthSearchHeader extends StatelessWidget {
               for (final mode in FolderOrganizeMode.values)
                 AdaptiveDropdownOption(
                   value: mode,
-                  label: '정리: ${mode.displayName}',
+                  label: l10n.organizeDropdownLabel(mode.localizedName(l10n)),
                 ),
             ],
             onChanged: onOrganizeChanged,
           );
           final downloadBtn = AdaptiveButton(
-            label: '선택 다운로드 ($selectedCount개 파일)',
+            label: l10n.downloadSelectedWithCount(selectedCount),
             icon: cupertino.CupertinoIcons.arrow_down_circle,
             sfSymbol: 'arrow.down.circle',
             variant: AdaptiveButtonVariant.tonal,
             onPressed: selectedCount > 0 ? onDownloadSelected : null,
           );
           final batchBtn = AdaptiveButton(
-            label: isBatchRunning ? '배치 진행 중' : '배치 다운로드',
+            label: isBatchRunning ? l10n.batchRunning : l10n.batchDownload,
             icon: cupertino.CupertinoIcons.square_stack_3d_down_right,
             sfSymbol: 'square.stack.3d.down.right',
             variant: AdaptiveButtonVariant.primary,
@@ -288,7 +291,7 @@ class _FullWidthSearchHeader extends StatelessWidget {
             children: [
               if (searchState.posts.isNotEmpty) ...[
                 AdaptiveButton(
-                  label: allLoadedSelected ? '선택 해제' : '전체 선택',
+                  label: allLoadedSelected ? l10n.deselectAll : l10n.selectAll,
                   icon: allLoadedSelected
                       ? cupertino.CupertinoIcons.clear_circled
                       : cupertino.CupertinoIcons.checkmark_square,
@@ -297,7 +300,10 @@ class _FullWidthSearchHeader extends StatelessWidget {
                   onPressed: onToggleSelectAll,
                 ),
                 Text(
-                  '총 ${searchState.totalItems}건 중 ${searchState.posts.length}건',
+                  l10n.resultsCountSummary(
+                    searchState.totalItems,
+                    searchState.posts.length,
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     color: palette.textSecondary,
@@ -320,11 +326,14 @@ class _FullWidthSearchHeader extends StatelessWidget {
               searchBtn,
             ],
           );
-          if (constraints.maxWidth >= 1020) {
+          if (constraints.maxWidth >= 1280) {
             return Row(children: [
               Expanded(child: searchControls),
               const SizedBox(width: 12),
-              actions,
+              Flexible(
+                flex: 0,
+                child: actions,
+              ),
             ]);
           }
 
@@ -360,18 +369,24 @@ class _ResultsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
 
     if (searchState.isLoading) {
       return const Center(
         child: cupertino.CupertinoActivityIndicator(radius: 14),
       );
     }
-    if (searchState.error != null) {
+    if (searchState.errorKind != null) {
+      final detail = searchState.errorDetail ?? '';
+      final errorText = switch (searchState.errorKind!) {
+        SearchErrorKind.searchFailed => l10n.searchErrorMessage(detail),
+        SearchErrorKind.loadMoreFailed => l10n.loadMoreErrorMessage(detail),
+      };
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            searchState.error!,
+            errorText,
             style: TextStyle(
               color: palette.error,
               decoration: TextDecoration.none,
@@ -394,9 +409,9 @@ class _ResultsList extends ConsumerWidget {
             Text(
               searchState.query.isEmpty
                   ? (hasNativeWindowToolbar
-                      ? '상단 툴바 검색창(⌘F)에 키워드를 입력해 만화를 검색하세요.'
-                      : '상단 검색창에 키워드를 입력해 만화를 검색하세요.')
-                  : '"${searchState.query}"에 대한 검색 결과가 없습니다.',
+                      ? l10n.emptySearchHintToolbar
+                      : l10n.emptySearchHintDefault)
+                  : l10n.noSearchResults(searchState.query),
               style: TextStyle(
                 fontSize: 14,
                 color: palette.textSecondary,
@@ -422,8 +437,10 @@ class _ResultsList extends ConsumerWidget {
               child: searchState.isLoadingMore
                   ? const cupertino.CupertinoActivityIndicator()
                   : AdaptiveButton(
-                      label:
-                          '더 불러오기 (${searchState.page}/${searchState.totalPages} 페이지)',
+                      label: l10n.loadMorePages(
+                        searchState.page,
+                        searchState.totalPages,
+                      ),
                       icon: cupertino.CupertinoIcons.chevron_down,
                       variant: AdaptiveButtonVariant.outlined,
                       useNativeControl: false,

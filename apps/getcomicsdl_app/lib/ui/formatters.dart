@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/app_localizations.dart';
 import 'platform_style.dart';
 
 class UiFormatters {
@@ -22,36 +23,40 @@ class UiFormatters {
     return '${formatBytes(bytesPerSecond.round())}/s';
   }
 
-  static String formatEta(Duration? eta) {
+  static String formatEta(Duration? eta, AppLocalizations l10n) {
     if (eta == null) return '';
     final secs = eta.inSeconds;
-    if (secs < 60) return '$secs초 남음';
+    if (secs < 60) return l10n.etaSeconds(secs);
     final mins = eta.inMinutes;
     final remSecs = secs % 60;
-    if (mins < 60) return '$mins분 $remSecs초 남음';
+    if (mins < 60) return l10n.etaMinutesSeconds(mins, remSecs);
     final hours = eta.inHours;
     final remMins = mins % 60;
-    return '$hours시간 $remMins분 남음';
+    return l10n.etaHoursMinutes(hours, remMins);
   }
 
   static String formatDate(DateTime dt) => _dateFormat.format(dt.toLocal());
 
-  static String statusLabel(DownloadTask task) {
+  static String statusLabel(DownloadTask task, AppLocalizations l10n) {
+    final hostName = task.activeMirrorHost?.displayName;
     return switch (task.status) {
-      DownloadStatus.queued => '대기 중',
-      DownloadStatus.resolving =>
-        '링크 확인 (${task.activeMirrorHost?.displayName ?? ""})',
-      DownloadStatus.downloading =>
-        '${task.activeMirrorHost?.displayName ?? "다운로드"}'
-            '${task.usedSegmentedDownload ? " · ${task.activeConnections}스레드" : " · 단일"}',
-      DownloadStatus.paused => '일시정지',
-      DownloadStatus.completed =>
-        '완료 (${task.activeMirrorHost?.displayName ?? ""})',
-      DownloadStatus.skippedDuplicate => '중복 건너뜀',
-      DownloadStatus.failedDmca => 'DMCA / 삭제됨',
-      DownloadStatus.failedBrowserRequired => '브라우저 인증 필요',
-      DownloadStatus.failedRetryable => '실패 (재시도 가능)',
-      DownloadStatus.cancelled => '취소됨',
+      DownloadStatus.queued => l10n.statusQueued,
+      DownloadStatus.resolving => l10n.statusResolving(hostName ?? ''),
+      DownloadStatus.downloading => task.usedSegmentedDownload
+          ? l10n.statusDownloadingSegmented(
+              hostName ?? l10n.statusDownloadingFallback,
+              task.activeConnections,
+            )
+          : l10n.statusDownloadingSingle(
+              hostName ?? l10n.statusDownloadingFallback,
+            ),
+      DownloadStatus.paused => l10n.statusPaused,
+      DownloadStatus.completed => l10n.statusCompleted(hostName ?? ''),
+      DownloadStatus.skippedDuplicate => l10n.statusSkippedDuplicate,
+      DownloadStatus.failedDmca => l10n.statusFailedDmca,
+      DownloadStatus.failedBrowserRequired => l10n.statusFailedBrowserRequired,
+      DownloadStatus.failedRetryable => l10n.statusFailedRetryable,
+      DownloadStatus.cancelled => l10n.statusCancelled,
     };
   }
 

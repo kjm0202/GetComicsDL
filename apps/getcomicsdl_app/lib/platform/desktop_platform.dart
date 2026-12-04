@@ -8,10 +8,11 @@ import 'package:url_launcher/url_launcher.dart';
 class DesktopPlatform {
   static Future<String?> pickDownloadDirectory({
     String? initialDirectory,
+    String? confirmButtonText,
   }) async {
     return getDirectoryPath(
       initialDirectory: initialDirectory,
-      confirmButtonText: '이 폴더 선택',
+      confirmButtonText: confirmButtonText,
     );
   }
 

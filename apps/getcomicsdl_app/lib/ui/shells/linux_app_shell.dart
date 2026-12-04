@@ -1,16 +1,22 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_extensions.dart';
+import '../../state/core_providers.dart';
 import 'shell_controller.dart';
 
 /// Linux desktop shell built on [yaru.YaruTheme] + [MaterialApp] + Yaru widgets.
-class LinuxAppShell extends StatelessWidget {
+class LinuxAppShell extends ConsumerWidget {
   const LinuxAppShell({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final overrideLocale = ref.watch(appLocaleProvider);
+
     return yaru.YaruTheme(
       builder: (context, yaruTheme, child) {
         return MaterialApp(
@@ -19,6 +25,10 @@ class LinuxAppShell extends StatelessWidget {
           themeMode: ThemeMode.system,
           theme: yaruTheme.theme,
           darkTheme: yaruTheme.darkTheme,
+          locale: overrideLocale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: appLocaleListResolutionCallback,
+          localizationsDelegates: baseAppLocalizationDelegates,
           home: AppShellCoordinator(
             builder: (
               ctx, {
@@ -28,6 +38,7 @@ class LinuxAppShell extends StatelessWidget {
               required pages,
               required searchFocusNode,
             }) {
+              final l10n = ctx.l10n;
               final body = Row(
                 children: [
                   NavigationRail(
@@ -46,17 +57,17 @@ class LinuxAppShell extends StatelessWidget {
                           label: Text('$activeCount'),
                           child: const Icon(yaru.YaruIcons.search),
                         ),
-                        label: const Text('검색/큐'),
+                        label: Text(l10n.navSearchQueueShort),
                       ),
-                      const NavigationRailDestination(
-                        icon: Icon(yaru.YaruIcons.clock),
-                        selectedIcon: Icon(yaru.YaruIcons.clock),
-                        label: Text('이력'),
+                      NavigationRailDestination(
+                        icon: const Icon(yaru.YaruIcons.clock),
+                        selectedIcon: const Icon(yaru.YaruIcons.clock),
+                        label: Text(l10n.navHistoryShort),
                       ),
-                      const NavigationRailDestination(
-                        icon: Icon(yaru.YaruIcons.settings),
-                        selectedIcon: Icon(yaru.YaruIcons.settings),
-                        label: Text('설정'),
+                      NavigationRailDestination(
+                        icon: const Icon(yaru.YaruIcons.settings),
+                        selectedIcon: const Icon(yaru.YaruIcons.settings),
+                        label: Text(l10n.navSettings),
                       ),
                     ],
                   ),

@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 import 'package:material_ui/material_ui.dart' as material;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_extensions.dart';
 import '../adaptive/adaptive.dart';
 import '../platform_style.dart';
 
@@ -89,6 +91,7 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
   }
 
   int? _readInt(
+    AppLocalizations l10n,
     TextEditingController controller,
     String label, {
     bool optional = false,
@@ -99,26 +102,50 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
     if (raw.isEmpty && optional) return null;
     final parsed = int.tryParse(raw);
     if (parsed == null || parsed < min || (max != null && parsed > max)) {
-      final range = max == null ? '$min 이상' : '$min~$max';
-      throw FormatException('$label: $range의 정수를 입력하세요.');
+      throw FormatException(
+        max == null
+            ? l10n.batchRangeMinError(label, min)
+            : l10n.batchRangeMinMaxError(label, min, max),
+      );
     }
     return parsed;
   }
 
   void _submit() {
+    final l10n = context.l10n;
     try {
       final trimmedQuery = widget.query.trim();
       if (trimmedQuery.isEmpty) {
-        throw const FormatException('검색어가 비어 있습니다.');
+        throw FormatException(l10n.batchEmptyQueryError);
       }
       final config = BatchDownloadConfig(
         query: trimmedQuery,
-        startPage: _readInt(_startController, '시작 페이지')!,
-        maxPages: _readInt(_maxPagesController, '최대 수집 페이지 수', optional: true),
-        maxPosts: _readInt(_maxPostsController, '최대 게시물 수', optional: true),
-        perPage: _readInt(_perPageController, '페이지당 게시물 수', max: 100)!,
+        startPage: _readInt(l10n, _startController, l10n.batchStartPage)!,
+        maxPages: _readInt(
+          l10n,
+          _maxPagesController,
+          l10n.batchMaxPages,
+          optional: true,
+        ),
+        maxPosts: _readInt(
+          l10n,
+          _maxPostsController,
+          l10n.batchMaxPosts,
+          optional: true,
+        ),
+        perPage: _readInt(
+          l10n,
+          _perPageController,
+          l10n.batchPerPage,
+          max: 100,
+        )!,
         pageDelay: Duration(
-          milliseconds: _readInt(_delayController, '페이지 요청 간격', min: 0)!,
+          milliseconds: _readInt(
+            l10n,
+            _delayController,
+            l10n.batchPageDelayMs,
+            min: 0,
+          )!,
         ),
         skipCompleted: _skipCompleted,
         skipUnsupportedOnly: _skipUnsupportedOnly,
@@ -217,13 +244,14 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
   }
 
   Widget _buildFormContent(BuildContext context, AdaptivePalette palette) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '검색어: "${widget.query}"',
+            l10n.batchDialogQuery(widget.query),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -233,7 +261,10 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
           ),
           const SizedBox(height: 4),
           Text(
-            '예상 검색 결과: 약 ${widget.estimatedItems}건 · ${widget.estimatedPages}페이지',
+            l10n.batchDialogEstimate(
+              widget.estimatedItems,
+              widget.estimatedPages,
+            ),
             style: TextStyle(
               fontSize: 12,
               color: palette.textSecondary,
@@ -245,7 +276,7 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
             children: [
               Expanded(
                 child: _buildNumberField(
-                  '시작 페이지',
+                  l10n.batchStartPage,
                   _startController,
                   palette: palette,
                   fieldKey: const ValueKey('batch_start_page_field'),
@@ -254,10 +285,10 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildNumberField(
-                  '최대 페이지 수',
+                  l10n.batchMaxPages,
                   _maxPagesController,
                   palette: palette,
-                  hint: '전체',
+                  hint: l10n.batchMaxPagesHint,
                   fieldKey: const ValueKey('batch_max_pages_field'),
                 ),
               ),
@@ -268,17 +299,17 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
             children: [
               Expanded(
                 child: _buildNumberField(
-                  '최대 게시물 수',
+                  l10n.batchMaxPosts,
                   _maxPostsController,
                   palette: palette,
-                  hint: '무제한',
+                  hint: l10n.batchMaxPostsHint,
                   fieldKey: const ValueKey('batch_max_posts_field'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _buildNumberField(
-                  '페이지당 수 (1~100)',
+                  l10n.batchPerPage,
                   _perPageController,
                   palette: palette,
                   fieldKey: const ValueKey('batch_per_page_field'),
@@ -288,14 +319,14 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
           ),
           const SizedBox(height: 10),
           _buildNumberField(
-            '페이지 요청 간격 (ms)',
+            l10n.batchPageDelayMs,
             _delayController,
             palette: palette,
             fieldKey: const ValueKey('batch_delay_ms_field'),
           ),
           const SizedBox(height: 12),
           Text(
-            '폴더 정리 방식',
+            l10n.batchOrganizeMode,
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
@@ -308,19 +339,22 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
             value: _organizeMode,
             options: [
               for (final mode in FolderOrganizeMode.values)
-                AdaptiveDropdownOption(value: mode, label: mode.displayName),
+                AdaptiveDropdownOption(
+                  value: mode,
+                  label: mode.localizedName(l10n),
+                ),
             ],
             onChanged: (value) => setState(() => _organizeMode = value),
           ),
           const SizedBox(height: 10),
           _buildToggle(
-            '이미 다운로드 완료된 항목 건너뛰기',
+            l10n.batchSkipCompleted,
             _skipCompleted,
             (v) => setState(() => _skipCompleted = v),
             palette,
           ),
           _buildToggle(
-            '자동 다운로드 불가 미러만 있는 항목 건너뛰기',
+            l10n.batchSkipUnsupported,
             _skipUnsupportedOnly,
             (v) => setState(() => _skipUnsupportedOnly = v),
             palette,
@@ -338,8 +372,10 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
           ],
           const SizedBox(height: 8),
           Text(
-            '저장 위치: ${widget.currentSettings.downloadDirectory} '
-            '· 중복 정책: ${widget.currentSettings.duplicatePolicy.displayName}',
+            l10n.batchSaveLocationSummary(
+              widget.currentSettings.downloadDirectory,
+              widget.currentSettings.duplicatePolicy.localizedName(l10n),
+            ),
             style: TextStyle(
               fontSize: 11.5,
               color: palette.textSecondary,
@@ -354,6 +390,7 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
   @override
   Widget build(BuildContext context) {
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.65;
     final content = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -383,7 +420,7 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        '배치 다운로드',
+                        l10n.batchDialogTitle,
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -398,14 +435,14 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           AdaptiveButton(
-                            label: '취소',
+                            label: l10n.cancel,
                             variant: AdaptiveButtonVariant.outlined,
                             useNativeControl: false,
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                           const SizedBox(width: 8),
                           AdaptiveButton(
-                            label: '배치 다운로드 시작',
+                            label: l10n.batchStartButton,
                             variant: AdaptiveButtonVariant.primary,
                             useNativeControl: false,
                             onPressed: _submit,
@@ -423,32 +460,32 @@ class _BatchDownloadDialogState extends State<_BatchDownloadDialog> {
       case UiStyle.windows:
         return fluent.ContentDialog(
           constraints: const BoxConstraints(maxWidth: 500),
-          title: const Text('배치 다운로드'),
+          title: Text(l10n.batchDialogTitle),
           content: content,
           actions: [
             fluent.Button(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('취소'),
+              child: Text(l10n.cancel),
             ),
             fluent.FilledButton(
               onPressed: _submit,
-              child: const Text('배치 다운로드 시작'),
+              child: Text(l10n.batchStartButton),
             ),
           ],
         );
 
       case UiStyle.linux:
         return material.AlertDialog(
-          title: const Text('배치 다운로드'),
+          title: Text(l10n.batchDialogTitle),
           content: content,
           actions: [
             material.TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('취소'),
+              child: Text(l10n.cancel),
             ),
             material.FilledButton(
               onPressed: _submit,
-              child: const Text('배치 다운로드 시작'),
+              child: Text(l10n.batchStartButton),
             ),
           ],
         );

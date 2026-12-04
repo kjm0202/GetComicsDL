@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:getcomics_core/getcomics_core.dart';
 import 'package:material_ui/material_ui.dart' as material;
 
+import '../../l10n/l10n_extensions.dart';
 import '../../platform/desktop_platform.dart';
 import '../../state/core_providers.dart';
 import '../adaptive/adaptive.dart';
@@ -27,6 +28,10 @@ class SettingsPage extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final palette = AdaptivePalette.of(context);
+    final l10n = context.l10n;
+    final selectedLanguage = AppLanguageOption.fromLanguageCode(
+      settings.languageCode,
+    );
 
     final orderedSupported = [
       for (final h in settings.mirrorPriorityOrder)
@@ -39,7 +44,7 @@ class SettingsPage extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       children: [
         if (kDebugMode) ...[
-          _SectionHeader(title: 'UI 스타일 (플랫폼 네이티브 테마)'),
+          _SectionHeader(title: l10n.settingsUiStyleSection),
           const SizedBox(height: 10),
           AdaptiveCard(
             padding: const EdgeInsets.all(16),
@@ -50,7 +55,7 @@ class SettingsPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '데스크톱 UI 툴킷',
+                        l10n.settingsDesktopToolkitTitle,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -60,7 +65,7 @@ class SettingsPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'macOS(Cupertino Native) / Windows(Fluent UI) / Linux(Yaru) 스타일을 실시간 전환할 수 있습니다',
+                        l10n.settingsDesktopToolkitSubtitle,
                         style: TextStyle(
                           fontSize: 12,
                           color: palette.textSecondary,
@@ -86,7 +91,63 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
         ],
-        _SectionHeader(title: '저장 경로 및 파일 정리'),
+        _SectionHeader(title: l10n.settingsLanguageSection),
+        const SizedBox(height: 10),
+        AdaptiveCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.settingsAppLanguageTitle,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.settingsAppLanguageSubtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              AdaptiveDropdown<AppLanguageOption>(
+                key: const ValueKey('language_dropdown'),
+                value: selectedLanguage,
+                options: [
+                  for (final option in AppLanguageOption.values)
+                    AdaptiveDropdownOption(
+                      value: option,
+                      label: option.localizedName(l10n),
+                    ),
+                ],
+                onChanged: (next) {
+                  if (next == AppLanguageOption.system) {
+                    notifier.update(settings.copyWith(clearLanguageCode: true));
+                  } else {
+                    notifier.update(
+                      settings.copyWith(languageCode: next.languageCode),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        _SectionHeader(title: l10n.settingsStorageSection),
         const SizedBox(height: 10),
         AdaptiveCard(
           padding: const EdgeInsets.all(16),
@@ -100,7 +161,7 @@ class SettingsPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '기본 저장 폴더',
+                          l10n.settingsDefaultFolder,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -122,7 +183,7 @@ class SettingsPage extends ConsumerWidget {
                   ),
                   const SizedBox(width: 12),
                   AdaptiveButton(
-                    label: '폴더 선택',
+                    label: l10n.settingsChooseFolder,
                     icon: cupertino.CupertinoIcons.folder_open,
                     sfSymbol: 'folder',
                     variant: AdaptiveButtonVariant.outlined,
@@ -130,6 +191,7 @@ class SettingsPage extends ConsumerWidget {
                       final picked =
                           await DesktopPlatform.pickDownloadDirectory(
                         initialDirectory: settings.downloadDirectory,
+                        confirmButtonText: l10n.settingsSelectThisFolder,
                       );
                       if (picked != null && picked.isNotEmpty) {
                         await notifier.update(
@@ -148,7 +210,7 @@ class SettingsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '폴더 자동 정리 규칙',
+                      l10n.settingsFolderOrganizeRule,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -163,7 +225,7 @@ class SettingsPage extends ConsumerWidget {
                       for (final mode in FolderOrganizeMode.values)
                         AdaptiveDropdownOption(
                           value: mode,
-                          label: mode.displayName,
+                          label: mode.localizedName(l10n),
                         ),
                     ],
                     onChanged: (mode) {
@@ -177,7 +239,7 @@ class SettingsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '중복 파일 처리',
+                      l10n.settingsDuplicatePolicy,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -192,7 +254,7 @@ class SettingsPage extends ConsumerWidget {
                       for (final policy in DuplicatePolicy.values)
                         AdaptiveDropdownOption(
                           value: policy,
-                          label: policy.displayName,
+                          label: policy.localizedName(l10n),
                         ),
                     ],
                     onChanged: (policy) {
@@ -207,14 +269,16 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        _SectionHeader(title: '고속 멀티 커넥션 다운로드'),
+        _SectionHeader(title: l10n.settingsMultiConnSection),
         const SizedBox(height: 10),
         AdaptiveCard(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
               _SliderRow(
-                title: '동시 다운로드 파일 수: ${settings.maxConcurrentFiles}개',
+                title: l10n.settingsMaxConcurrentFiles(
+                  settings.maxConcurrentFiles,
+                ),
                 value: settings.maxConcurrentFiles.toDouble(),
                 min: 1,
                 max: 6,
@@ -225,9 +289,8 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               _SliderRow(
-                title: '파일당 분할 커넥션(스레드) 수: ${settings.segmentsPerFile}개',
-                subtitle:
-                    'Range 206 지원 서버에서 파일을 분할 병렬 다운로드합니다 (429 발생 시 자동 단일 전환)',
+                title: l10n.settingsSegmentsPerFile(settings.segmentsPerFile),
+                subtitle: l10n.settingsSegmentsSubtitle,
                 value: settings.segmentsPerFile.toDouble(),
                 min: 1,
                 max: 8,
@@ -238,8 +301,9 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               _SliderRow(
-                title:
-                    '분할 다운로드 최소 파일 크기: ${settings.minSegmentedBytes ~/ (1024 * 1024)} MB',
+                title: l10n.settingsMinSegmentedMb(
+                  settings.minSegmentedBytes ~/ (1024 * 1024),
+                ),
                 value: (settings.minSegmentedBytes ~/ (1024 * 1024))
                     .clamp(1, 50)
                     .toDouble(),
@@ -257,7 +321,7 @@ class SettingsPage extends ConsumerWidget {
                 child: AdaptiveDivider(),
               ),
               _SwitchRow(
-                title: '앱 시작 시 중단된 다운로드 자동 재개',
+                title: l10n.settingsAutoResumeOnStartup,
                 value: settings.autoResumeOnStartup,
                 onChanged: (val) => notifier.update(
                   settings.copyWith(autoResumeOnStartup: val),
@@ -267,7 +331,7 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        _SectionHeader(title: '다운로드 완료 알림'),
+        _SectionHeader(title: l10n.settingsNotificationSection),
         const SizedBox(height: 10),
         AdaptiveCard(
           padding: const EdgeInsets.all(16),
@@ -277,7 +341,7 @@ class SettingsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '알림 방식',
+                      l10n.settingsNotificationMode,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -290,7 +354,10 @@ class SettingsPage extends ConsumerWidget {
                     value: settings.notificationMode,
                     options: [
                       for (final m in NotificationMode.values)
-                        AdaptiveDropdownOption(value: m, label: m.displayName),
+                        AdaptiveDropdownOption(
+                          value: m,
+                          label: m.localizedName(l10n),
+                        ),
                     ],
                     onChanged: (m) {
                       notifier.update(
@@ -302,7 +369,7 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               _SwitchRow(
-                title: '실패/DMCA 항목도 알림에 포함',
+                title: l10n.settingsNotifyOnFailure,
                 value: settings.notifyOnFailure,
                 onChanged: (val) => notifier.update(
                   settings.copyWith(notifyOnFailure: val),
@@ -310,7 +377,7 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               _SwitchRow(
-                title: '창이 백그라운드일 때만 OS 알림 표시 (포커스 시 인앱 배너)',
+                title: l10n.settingsNotifyOnlyBackground,
                 value: settings.notifyOnlyWhenBackground,
                 onChanged: (val) => notifier.update(
                   settings.copyWith(notifyOnlyWhenBackground: val),
@@ -318,7 +385,7 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               _SwitchRow(
-                title: '알림음 재생',
+                title: l10n.settingsNotificationSound,
                 value: settings.notificationSound,
                 onChanged: (val) => notifier.update(
                   settings.copyWith(notificationSound: val),
@@ -328,15 +395,15 @@ class SettingsPage extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: AdaptiveButton(
-                  label: '테스트 알림 보내기',
+                  label: l10n.settingsSendTestNotification,
                   icon: cupertino.CupertinoIcons.bell,
                   sfSymbol: 'bell.badge',
                   variant: AdaptiveButtonVariant.outlined,
                   onPressed: () {
                     ref.read(notificationServiceProvider).showEvent(
                           DownloadNotificationEvent(
-                            title: 'GetComicsDL 테스트 알림',
-                            body: '다운로드 완료 OS 알림이 정상 작동합니다.',
+                            title: l10n.testNotificationTitle,
+                            body: l10n.testNotificationBody,
                             targetDirectory: settings.downloadDirectory,
                             playSound: settings.notificationSound,
                           ),
@@ -349,7 +416,7 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        _SectionHeader(title: '미러 우선순위 (드래그하여 순서 변경)'),
+        _SectionHeader(title: l10n.settingsMirrorPrioritySection),
         const SizedBox(height: 10),
         AdaptiveCard(
           child: material.Material(

@@ -78,6 +78,7 @@ class AppSettings {
     this.notifyOnFailure = true,
     this.notifyOnlyWhenBackground = true,
     this.notificationSound = true,
+    this.languageCode,
   });
 
   final String downloadDirectory;
@@ -94,6 +95,9 @@ class AppSettings {
   final bool notifyOnlyWhenBackground;
   final bool notificationSound;
 
+  /// Preferred language code (`'en'`, `'ko'`), or `null` to follow OS locale (English fallback).
+  final String? languageCode;
+
   AppSettings copyWith({
     String? downloadDirectory,
     FolderOrganizeMode? organizeMode,
@@ -108,6 +112,8 @@ class AppSettings {
     bool? notifyOnFailure,
     bool? notifyOnlyWhenBackground,
     bool? notificationSound,
+    String? languageCode,
+    bool clearLanguageCode = false,
   }) =>
       AppSettings(
         downloadDirectory: downloadDirectory ?? this.downloadDirectory,
@@ -126,6 +132,8 @@ class AppSettings {
         notifyOnlyWhenBackground:
             notifyOnlyWhenBackground ?? this.notifyOnlyWhenBackground,
         notificationSound: notificationSound ?? this.notificationSound,
+        languageCode:
+            clearLanguageCode ? null : (languageCode ?? this.languageCode),
       );
 
   Map<String, dynamic> toJson() => {
@@ -143,6 +151,7 @@ class AppSettings {
         'notifyOnFailure': notifyOnFailure,
         'notifyOnlyWhenBackground': notifyOnlyWhenBackground,
         'notificationSound': notificationSound,
+        'languageCode': languageCode,
       };
 
   factory AppSettings.fromJson(
@@ -159,6 +168,10 @@ class AppSettings {
       for (final h in defaultMirrorPriorityOrder)
         if (!parsedPriority.contains(h)) h,
     ];
+
+    final rawLang = (json['languageCode'] as String?)?.trim();
+    final languageCode =
+        (rawLang != null && rawLang.isNotEmpty) ? rawLang : null;
 
     return AppSettings(
       downloadDirectory:
@@ -186,6 +199,7 @@ class AppSettings {
       notifyOnlyWhenBackground:
           json['notifyOnlyWhenBackground'] as bool? ?? true,
       notificationSound: json['notificationSound'] as bool? ?? true,
+      languageCode: languageCode,
     );
   }
 }

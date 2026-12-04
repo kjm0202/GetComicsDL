@@ -322,8 +322,9 @@ class BatchDownloader {
       onProgress?.call(state.snapshot());
     }
 
+    final msg = downloadManager.messages;
     try {
-      emit('배치 검색 준비 중');
+      emit(msg.batchPreparing);
       if (!token.isCrawlStopped) {
         final policy = config.duplicatePolicyOverride ??
             downloadManager.settings.duplicatePolicy;
@@ -347,7 +348,7 @@ class BatchDownloader {
       if (!token.isCrawlStopped &&
           state.pagesFetched == 0 &&
           state.pageErrors.isNotEmpty) {
-        state.crawlFailure ??= '검색 페이지를 조회하지 못했습니다.';
+        state.crawlFailure ??= msg.batchNoPagesFetched;
       }
 
       if (!token.isCancelled &&
@@ -355,7 +356,7 @@ class BatchDownloader {
           waitForDownloads &&
           state.enqueuedTaskIds.isNotEmpty) {
         state.phase = BatchPhase.draining;
-        emit('등록된 다운로드 작업 종료 대기 중');
+        emit(msg.batchWaitingDownloads);
         await _drain(state, token, emit);
       }
 
@@ -365,18 +366,18 @@ class BatchDownloader {
       } else {
         state.phase = BatchPhase.completed;
         state.statusMessage = config.dryRun
-            ? '예상 다운로드 ${state.eligibleFiles}개'
+            ? msg.batchDryRunEstimate(state.eligibleFiles)
             : state.crawlStoppedEarly
-                ? '검색을 중단했습니다. 등록 ${state.enqueuedTaskIds.length}개'
+                ? msg.batchCrawlStopped(state.enqueuedTaskIds.length)
                 : state.pageErrors.isEmpty
-                    ? '배치 처리 완료'
-                    : '일부 페이지 조회 실패 · 배치 처리 종료';
+                    ? msg.batchCompleted
+                    : msg.batchCompletedWithPageErrors;
       }
     } catch (error) {
       state.crawlStoppedEarly =
           state.crawlFinishedAt == null || state.crawlStoppedEarly;
       state.phase = BatchPhase.failed;
-      state.statusMessage = '배치 처리 실패: $error';
+      state.statusMessage = msg.batchFailed(error);
     } finally {
       if (token.isCancelled) {
         try {
@@ -384,10 +385,10 @@ class BatchDownloader {
             await downloadManager.cancelTasks(state.enqueuedTaskIds);
           }
           state.phase = BatchPhase.cancelled;
-          state.statusMessage = '배치 다운로드를 취소했습니다.';
+          state.statusMessage = msg.batchCancelled;
         } catch (error) {
           state.phase = BatchPhase.failed;
-          state.statusMessage = '배치 다운로드 취소 실패: $error';
+          state.statusMessage = msg.batchCancelFailed(error);
         }
       }
       if (batchOpened) {
@@ -395,7 +396,7 @@ class BatchDownloader {
           downloadManager.endBatch();
         } catch (error) {
           state.phase = BatchPhase.failed;
-          state.statusMessage = '배치 종료 처리 실패: $error';
+          state.statusMessage = msg.batchEndFailed(error);
         }
       }
       state.crawlFinishedAt ??= DateTime.now();
@@ -421,6 +422,7 @@ class BatchDownloader {
     DuplicatePolicy policy,
     void Function(String) emit,
   ) async {
+    final msg = downloadManager.messages;
     final config = s.config;
     final perPage = config.perPage.clamp(1, 100);
     final seenPosts = <int>{};
@@ -435,7 +437,7 @@ class BatchDownloader {
 
       s.currentPage = page;
       s.pagesAttempted++;
-      emit('$page 페이지 검색 중');
+      emit(msg.batchCrawlingPage(page));
 
       SearchResultPage? result;
       try {
@@ -452,9 +454,9 @@ class BatchDownloader {
           ),
         );
         consecutiveErrors++;
-        emit('$page 페이지 조회 실패');
+        emit(msg.batchPageFailed(page));
         if (config.stopOnPageError || consecutiveErrors >= 3) {
-          s.crawlFailure = '$page 페이지 조회 실패로 검색을 중단했습니다.';
+          s.crawlFailure = msg.batchPageFailedAbort(page);
           return false;
         }
         page++;
@@ -484,7 +486,7 @@ class BatchDownloader {
           : result.totalItems;
       s.estimatedTotalPosts = math.max(s.estimatedTotalPosts ?? 0, estimated);
       if (result.posts.isEmpty) {
-        emit('$page 페이지에 검색 결과가 없습니다.');
+        emit(msg.batchPageNoResults(page));
         return true;
       }
 
@@ -542,7 +544,7 @@ class BatchDownloader {
         }
       }
 
-      emit('$page 페이지 처리 완료');
+      emit(msg.batchPageDone(page));
       if (token.isCrawlStopped || truncated) return false;
       if (newPostCount == 0 || page >= s.totalPages!) return true;
       if (_limitsReached(s)) return false;
@@ -619,7 +621,7 @@ class BatchDownloader {
         } else if (active != lastActive || paused != lastPaused) {
           lastActive = active;
           lastPaused = paused;
-          emit('다운로드 대기 $active개 · 일시정지 $paused개');
+          emit(downloadManager.messages.batchDrainingStatus(active, paused));
         }
       } catch (error, stackTrace) {
         fail(error, stackTrace);
@@ -636,7 +638,7 @@ class BatchDownloader {
             check();
             if (!done.isCompleted) {
               fail(
-                StateError('다운로드 작업 스트림이 종료되었습니다.'),
+                StateError(downloadManager.messages.batchTaskStreamClosed),
                 StackTrace.current,
               );
             }

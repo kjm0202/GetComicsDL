@@ -1,24 +1,26 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show DefaultCupertinoLocalizations;
 import 'package:fluent_ui/fluent_ui.dart' as fluent;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 import 'package:window_manager/window_manager.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_extensions.dart';
+import '../../state/core_providers.dart';
 import '../../state/search_provider.dart';
 import 'shell_controller.dart';
 
-class WindowsAppShell extends StatelessWidget {
+class WindowsAppShell extends ConsumerWidget {
   const WindowsAppShell({super.key, this.window});
 
   final WindowManager? window;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final overrideLocale = ref.watch(appLocaleProvider);
+
     return fluent.FluentApp(
       title: 'GetComicsDL',
       debugShowCheckedModeBanner: false,
@@ -31,10 +33,12 @@ class WindowsAppShell extends StatelessWidget {
         brightness: Brightness.dark,
         accentColor: fluent.Colors.blue,
       ),
+      locale: overrideLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: appLocaleListResolutionCallback,
       localizationsDelegates: const [
-        DefaultMaterialLocalizations.delegate,
-        DefaultCupertinoLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
+        fluent.FluentLocalizations.delegate,
+        ...baseAppLocalizationDelegates,
       ],
       home: AppShellCoordinator(
         builder:
@@ -125,16 +129,22 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
     ref.read(searchProvider.notifier).search(text);
   }
 
-  Widget _buildSearchBox({required bool loading, required bool compact}) {
+  Widget _buildSearchBox(
+    AppLocalizations l10n, {
+    required bool loading,
+    required bool compact,
+  }) {
     return fluent.TextBox(
       controller: _controller,
       focusNode: widget.searchFocusNode,
-      placeholder: compact ? '만화 검색' : '제목 또는 키워드',
+      placeholder: compact
+          ? l10n.searchComicsPlaceholder
+          : l10n.searchTitleOrKeywordPlaceholder,
       textInputAction: TextInputAction.search,
       onSubmitted: _submit,
       prefixMode: fluent.OverlayVisibilityMode.editing,
       prefix: fluent.Tooltip(
-        message: '검색어 지우기',
+        message: l10n.clearSearchTooltip,
         child: fluent.IconButton(
           icon: const Icon(fluent.FluentIcons.clear, size: 12),
           onPressed: () {
@@ -146,17 +156,17 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
       suffix: fluent.IconButton(
         onPressed: loading ? null : () => _submit(_controller.text),
         icon: compact
-            ? const Icon(
+            ? Icon(
                 fluent.FluentIcons.search,
                 size: 13,
-                semanticLabel: '검색',
+                semanticLabel: l10n.searchButton,
               )
-            : const Row(
+            : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(fluent.FluentIcons.search, size: 13),
-                  SizedBox(width: 4),
-                  Text('검색'),
+                  const Icon(fluent.FluentIcons.search, size: 13),
+                  const SizedBox(width: 4),
+                  Text(l10n.searchButton),
                 ],
               ),
       ),
@@ -166,6 +176,7 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
   @override
   Widget build(BuildContext context) {
     final window = widget.window;
+    final l10n = context.l10n;
     final loading = ref.watch(
       searchProvider.select((state) => state.isLoading),
     );
@@ -181,6 +192,7 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
             constraints: const BoxConstraints(maxWidth: 360, maxHeight: 32),
             child: LayoutBuilder(
               builder: (context, constraints) => _buildSearchBox(
+                l10n,
                 loading: loading,
                 compact: constraints.maxWidth < 180,
               ),
@@ -214,7 +226,7 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
         items: [
           fluent.PaneItem(
             icon: const Icon(fluent.FluentIcons.search),
-            title: const Text('검색/큐'),
+            title: Text(l10n.navSearchQueueShort),
             infoBadge: widget.activeCount > 0
                 ? fluent.InfoBadge(source: Text('${widget.activeCount}'))
                 : null,
@@ -222,12 +234,12 @@ class _WindowsNavigationState extends ConsumerState<_WindowsNavigation> {
           ),
           fluent.PaneItem(
             icon: const Icon(fluent.FluentIcons.history),
-            title: const Text('이력'),
+            title: Text(l10n.navHistoryShort),
             body: const SizedBox.shrink(),
           ),
           fluent.PaneItem(
             icon: const Icon(fluent.FluentIcons.settings),
-            title: const Text('설정'),
+            title: Text(l10n.navSettings),
             body: const SizedBox.shrink(),
           ),
         ],
