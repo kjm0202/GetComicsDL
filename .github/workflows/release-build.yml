@@ -61,8 +61,24 @@ jobs:
       - run: flutter test --no-pub
       - run: flutter build ${{ matrix.target }} --release --no-pub
 
-      - name: Package macOS app
-        if: runner.os == 'macOS'
+      - name: Verify macOS disk image
+        if: runner.os == 'macOS' && github.ref_type != 'tag'
+        env:
+          DMG_NAME: ${{ steps.release.outputs.name }}-unsigned.dmg
+        run: |
+          stage=$(mktemp -d)
+          mount=$(mktemp -d)
+          ditto build/macos/Build/Products/Release/GetComicsDL.app "$stage/GetComicsDL.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname GetComicsDL -srcfolder "$stage" -fs HFS+ -format UDZO "$DMG_NAME"
+          hdiutil verify "$DMG_NAME"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$DMG_NAME"
+          trap 'hdiutil detach "$mount"' EXIT
+          test -x "$mount/GetComicsDL.app/Contents/MacOS/GetComicsDL"
+          test "$(readlink "$mount/Applications")" = /Applications
+
+      - name: Sign and notarize macOS release
+        if: runner.os == 'macOS' && github.ref_type == 'tag'
         env:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
