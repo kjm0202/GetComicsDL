@@ -18,6 +18,9 @@ Open the version you want under **Releases** and download the file for your oper
 | Windows x64 | `GetComicsDL-v…-windows-setup.exe` | Run the installer, then open **GetComicsDL** from the Start menu. |
 | Linux x64 | `GetComicsDL-v…-linux.AppImage` | Run `chmod +x <filename>`, then launch the file. |
 
+> [!NOTE]
+> While the macOS build is code-signed, the Windows build is not currently signed, so a security warning may appear when installing or running it.
+
 ---
 
 ## Project Structure (Dart Pub Workspace)
