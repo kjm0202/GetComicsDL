@@ -3,6 +3,7 @@ name: Desktop releases
 on:
   workflow_dispatch:
   push:
+    branches: ['codex/verify-desktop-release']
     tags: ['v*']
 
 permissions:
