@@ -8,7 +8,7 @@ The Flutter desktop app for GetComicsDL on macOS, Windows, and Linux.
 
 ## Prerequisites
 
-Install the Flutter SDK and run the following commands from the repository root. For the required SDK version and optional FVM usage, see [Prerequisites in the root README](../../README.md#prerequisites).
+Install the Flutter SDK (version specified in [`.fvmrc`](../../.fvmrc)) and run the following commands from the repository root. If you use FVM, run `fvm install` at the repository root first and prefix `flutter` commands with `fvm`.
 
 ```bash
 flutter pub get

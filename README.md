@@ -2,7 +2,9 @@
 
 **English** | [한국어](README_ko.md)
 
-A **Flutter Desktop App (macOS / Windows primary, Linux supported) + Native Dart CLI** monorepo for searching comic posts on `getcomics.org` (`getcomics.info`) and downloading them at high speed—with **per-post or per-file (Part/Vol) selection, select-all, and multi-page batch downloads**.
+A **Flutter Desktop App (macOS / Windows primary, Linux supported) + Native Dart CLI** for searching comic posts on `getcomics.org` (`getcomics.info`) and downloading them at high speed—with **per-post or per-file (Part/Vol) selection, select-all, and multi-page batch downloads**.
+
+![GetComicsDL Preview](docs/images/teaser.jpg)
 
 ---
 
@@ -12,9 +14,9 @@ Open the version you want under **Releases** and download the file for your oper
 
 | Operating system | Download | Installation |
 | --- | --- | --- |
-| macOS | `GetComicsDL-v…-macos.dmg` | Open the signed and notarized disk image and drag **GetComicsDL** to **Applications**. |
+| macOS | `GetComicsDL-v…-macos.dmg` | Open the disk image and drag **GetComicsDL** to **Applications**. |
 | Windows x64 | `GetComicsDL-v…-windows-setup.exe` | Run the installer, then open **GetComicsDL** from the Start menu. |
-| Linux x64 | `GetComicsDL-v…-linux.AppImage` | On a GTK 3 desktop such as Ubuntu 22.04, run `chmod +x <filename>`, then launch the file. |
+| Linux x64 | `GetComicsDL-v…-linux.AppImage` | Run `chmod +x <filename>`, then launch the file. |
 
 ---
 
@@ -56,15 +58,18 @@ GetComicsDL/
 
 ---
 
-## Prerequisites
+## Prerequisites for CLI
 
-The Flutter SDK version used for release builds is specified in [`.fvmrc`](.fvmrc). After installing the Flutter SDK, install workspace dependencies from the repository root:
+The CLI (`apps/getcomicsdl_cli`) runs on the **Dart runtime** (**Dart SDK `^3.14.0`**).
+
+Install workspace dependencies from the repository root before running `dart run`:
 
 ```bash
-flutter pub get
+dart pub get
 ```
 
-**Using FVM is optional.** If you use FVM, run `fvm install` at the repository root first, and use `fvm flutter` instead of `flutter` and `fvm dart` instead of `dart` in the command above and the examples below.
+> [!NOTE]
+> Because the root [`pubspec.yaml`](pubspec.yaml) is a shared Dart Pub Workspace that also includes the Flutter desktop app (`apps/getcomicsdl_app`), resolving workspace dependencies requires the Flutter SDK (pinned in [`.fvmrc`](.fvmrc), which bundles Dart `3.14.0`). If you use FVM, run `fvm install` at the repository root first and use `fvm dart` instead of `dart` in the commands above and below.
 
 ---
 
@@ -93,46 +98,4 @@ dart run apps/getcomicsdl_cli/bin/getcomics.dart download "venom" --all-pages --
 dart run apps/getcomicsdl_cli/bin/getcomics.dart queue
 dart run apps/getcomicsdl_cli/bin/getcomics.dart resume --notify
 dart run apps/getcomicsdl_cli/bin/getcomics.dart history --search "batman"
-```
-
-### Build a Single Native Executable
-
-```bash
-dart compile exe apps/getcomicsdl_cli/bin/getcomics.dart -o build/getcomics
-./build/getcomics --help
-```
-
----
-
-## Running & Building the Flutter Desktop App (`apps/getcomicsdl_app`)
-
-```bash
-cd apps/getcomicsdl_app
-
-# Run / Build on macOS
-flutter run -d macos
-flutter build macos --release
-
-# Run / Build on Windows (run on Windows)
-flutter run -d windows
-flutter build windows --release
-
-# Run / Build on Linux (secondary support, run on Linux)
-flutter run -d linux
-flutter build linux --release
-```
-
----
-
-## Running Tests
-
-```bash
-# Core package unit/integration tests
-cd packages/getcomicsdl_core && dart test
-
-# CLI unit tests
-cd apps/getcomicsdl_cli && dart test
-
-# Flutter widget tests
-cd apps/getcomicsdl_app && flutter test
 ```

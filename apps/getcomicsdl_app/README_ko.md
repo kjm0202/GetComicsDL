@@ -8,7 +8,7 @@ GetComicsDL의 macOS, Windows, Linux용 Flutter 데스크톱 앱입니다.
 
 ## 사전 준비
 
-Flutter SDK를 설치한 뒤 저장소 루트에서 다음 명령을 실행하세요. SDK 버전과 선택 사항인 FVM 사용법은 [루트 README의 사전 준비](../../README_ko.md#사전-준비)를 참고하세요.
+[`.fvmrc`](../../.fvmrc)에 지정된 버전의 Flutter SDK를 설치한 뒤 저장소 루트에서 다음 명령을 실행하세요. FVM을 사용한다면 먼저 저장소 루트에서 `fvm install`을 실행하고 `flutter` 명령 앞에 `fvm`을 붙여 실행하세요.
 
 ```bash
 flutter pub get

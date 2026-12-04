@@ -2,19 +2,24 @@
 
 [English](README.md) | **한국어**
 
-`getcomics.org`(`getcomics.info`)에서 키워드로 만화 게시물을 검색하고, **게시물 단위 또는 합본 내 개별 파일(Part/Vol) 단위로 선택·전체 선택**하여 고속 다운로드하는 **Flutter 데스크톱 앱(macOS / Windows 우선, Linux 지원) + 네이티브 Dart CLI** 모노레포입니다.
+`getcomics.org`(`getcomics.info`)에서 키워드로 만화 게시물을 검색하고, **게시물 단위 또는 합본 내 개별 파일(Part/Vol) 단위로 선택·전체 선택**하여 고속 다운로드하는 **Flutter 데스크톱 앱(macOS / Windows 우선, Linux 지원) + 네이티브 Dart CLI**입니다.
+
+![GetComicsDL 미리보기](docs/images/teaser.jpg)
 
 ---
 
 ## 다운로드 및 설치
 
-이 저장소의 **Releases**에서 원하는 버전을 열고 **Assets**에서 운영체제에 맞는 파일을 다운로드하세요. 데스크톱 배포 파일에는 Flutter 런타임이 포함되어 있습니다.
+**Releases**-**Assets**에서 운영체제에 맞는 파일을 다운로드하세요.
 
 | 운영체제 | 다운로드 파일 | 설치 방법 |
 | --- | --- | --- |
-| macOS | `GetComicsDL-v…-macos.dmg` | 서명·공증된 디스크 이미지를 열고 **GetComicsDL**을 **Applications(응용 프로그램)** 폴더로 드래그합니다. |
+| macOS | `GetComicsDL-v…-macos.dmg` | 디스크 이미지를 열고 **GetComicsDL**을 **Applications(응용 프로그램)** 폴더로 드래그합니다. |
 | Windows x64 | `GetComicsDL-v…-windows-setup.exe` | 설치 파일을 실행한 뒤 시작 메뉴에서 **GetComicsDL**을 엽니다. |
-| Linux x64 | `GetComicsDL-v…-linux.AppImage` | GTK 3 데스크톱(Ubuntu 22.04 또는 호환 환경)에서 `chmod +x 파일명`으로 실행 권한을 준 뒤 파일을 실행합니다. |
+| Linux x64 | `GetComicsDL-v…-linux.AppImage` | `chmod +x 파일명`으로 실행 권한을 준 뒤 파일을 실행합니다. |
+
+> [!NOTE]
+> 현재 macOS 버전은 코드 서명이 적용되어 있으나, Windows 버전은 별도의 코드 서명이 되어 있지 않아 설치 또는 실행 시 보안 경고가 표시될 수 있습니다.
 
 ---
 
@@ -56,15 +61,18 @@ GetComicsDL/
 
 ---
 
-## 사전 준비
+## CLI 사전 준비
 
-릴리스 빌드에 사용하는 Flutter SDK 버전은 [`.fvmrc`](.fvmrc)에 지정되어 있습니다. Flutter SDK를 설치한 뒤 저장소 루트에서 워크스페이스 의존성을 설치하세요.
+CLI(`apps/getcomicsdl_cli`)는 **Dart 런타임**(**Dart SDK `^3.14.0`**)에서 동작합니다.
+
+`dart run`으로 실행하기 전에 저장소 루트에서 워크스페이스 의존성을 설치하세요.
 
 ```bash
-flutter pub get
+dart pub get
 ```
 
-**FVM 사용은 선택 사항입니다.** FVM을 사용한다면 먼저 저장소 루트에서 `fvm install`을 실행하세요. 위 명령과 이후 예제에서 `flutter`는 `fvm flutter`로, `dart`는 `fvm dart`로 실행하세요.
+> [!NOTE]
+> 저장소 루트의 [`pubspec.yaml`](pubspec.yaml)이 Flutter 데스크톱 앱(`apps/getcomicsdl_app`)을 포함한 공유 Dart Pub Workspace이므로, 루트에서 의존성을 해결할 때는 Flutter SDK(Dart `3.14.0`이 포함된 [`.fvmrc`](.fvmrc) 지정 버전)가 함께 필요합니다. FVM을 사용한다면 먼저 저장소 루트에서 `fvm install`을 실행한 뒤 위 명령과 아래 예제에서 `dart` 대신 `fvm dart`를 사용하세요.
 
 ---
 
@@ -93,46 +101,4 @@ dart run apps/getcomicsdl_cli/bin/getcomics.dart download "venom" --all-pages --
 dart run apps/getcomicsdl_cli/bin/getcomics.dart queue
 dart run apps/getcomicsdl_cli/bin/getcomics.dart resume --notify
 dart run apps/getcomicsdl_cli/bin/getcomics.dart history --search "batman"
-```
-
-### 단일 네이티브 실행 파일 빌드
-
-```bash
-dart compile exe apps/getcomicsdl_cli/bin/getcomics.dart -o build/getcomics
-./build/getcomics --help
-```
-
----
-
-## Flutter 데스크톱 앱 실행 및 빌드 (`apps/getcomicsdl_app`)
-
-```bash
-cd apps/getcomicsdl_app
-
-# macOS 실행 / 빌드
-flutter run -d macos
-flutter build macos --release
-
-# Windows 실행 / 빌드 (Windows 환경에서 실행)
-flutter run -d windows
-flutter build windows --release
-
-# Linux 실행 / 빌드 (후순위 지원, Linux 환경에서 실행)
-flutter run -d linux
-flutter build linux --release
-```
-
----
-
-## 테스트 실행
-
-```bash
-# 코어 패키지 단위/통합 테스트
-cd packages/getcomicsdl_core && dart test
-
-# CLI 단위 테스트
-cd apps/getcomicsdl_cli && dart test
-
-# Flutter 위젯 테스트
-cd apps/getcomicsdl_app && flutter test
 ```
