@@ -2,6 +2,11 @@ name: Desktop releases
 
 on:
   workflow_dispatch:
+    inputs:
+      sign_macos:
+        description: Sign and notarize the macOS disk image
+        type: boolean
+        default: true
   push:
     tags: ['v*']
 
@@ -62,7 +67,7 @@ jobs:
       - run: flutter build ${{ matrix.target }} --release --no-pub
 
       - name: Verify macOS disk image
-        if: runner.os == 'macOS' && github.ref_type != 'tag'
+        if: runner.os == 'macOS' && github.ref_type != 'tag' && !inputs.sign_macos
         env:
           DMG_NAME: ${{ steps.release.outputs.name }}-unsigned.dmg
         run: |
@@ -78,7 +83,7 @@ jobs:
           test "$(readlink "$mount/Applications")" = /Applications
 
       - name: Sign and notarize macOS release
-        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        if: runner.os == 'macOS' && (github.ref_type == 'tag' || inputs.sign_macos)
         env:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
