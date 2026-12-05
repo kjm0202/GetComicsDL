@@ -33,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Increment both the marketing version and the macOS Sparkle build number (+N).
       - name: Read release version
         id: release
         shell: bash
@@ -64,7 +65,22 @@ jobs:
       - run: dart test
         working-directory: apps/getcomicsdl_cli
       - run: flutter test --no-pub
-      - run: flutter build ${{ matrix.target }} --release --no-pub
+      - name: Configure signed update checks for tagged desktop releases
+        if: github.ref_type == 'tag' && runner.os != 'Linux'
+        shell: bash
+        env:
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+        run: |
+          : "${UPDATE_PUBLIC_KEY:?Configure the Ed25519 public key before tagging}"
+          python -c 'import base64, os; assert len(base64.b64decode(os.environ["UPDATE_PUBLIC_KEY"], validate=True)) == 32'
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            plutil -insert SUPublicEDKey -string "$UPDATE_PUBLIC_KEY" macos/Runner/Info.plist
+          else
+            printf '%s' "$UPDATE_PUBLIC_KEY" > windows/runner/resources/update-public-key.txt
+          fi
+          echo "UPDATE_FEED_BASE=https://github.com/$GITHUB_REPOSITORY/releases/latest/download" >> "$GITHUB_ENV"
+
+      - run: flutter build ${{ matrix.target }} --release --no-pub --dart-define=UPDATE_FEED_BASE=${{ env.UPDATE_FEED_BASE }}
 
       - name: Verify macOS disk image
         if: runner.os == 'macOS' && github.ref_type != 'tag' && !inputs.sign_macos
@@ -133,10 +149,19 @@ jobs:
       group: desktop-release-${{ github.ref }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: packages
           merge-multiple: true
+
+      - name: Sign update artifacts and generate platform feeds
+        env:
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+        run: python3 .github/scripts/update-feeds.py
 
       - name: Publish all three packages
         env:
@@ -145,7 +170,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         shell: bash
         run: |
-          files=("packages/GetComicsDL-$TAG-macos.dmg" "packages/GetComicsDL-$TAG-windows-setup.exe" "packages/GetComicsDL-$TAG-linux.AppImage")
+          files=("packages/GetComicsDL-$TAG-macos.dmg" "packages/GetComicsDL-$TAG-windows-setup.exe" "packages/GetComicsDL-$TAG-linux.AppImage" packages/appcast-{macos,windows}.xml)
           for file in "${files[@]}"; do test -s "$file"; done
 
           # Keep partial uploads in a draft so reruns can safely finish them.

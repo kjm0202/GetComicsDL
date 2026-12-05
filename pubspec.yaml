@@ -6,3 +6,21 @@ workspace:
   - packages/getcomicsdl_core
   - apps/getcomicsdl_cli
   - apps/getcomicsdl_app
+
+# Resolve the federated plugins from the same SwiftPM PR as auto_updater.
+dependency_overrides:
+  auto_updater_platform_interface:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/auto_updater_platform_interface
+  sparkle:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/sparkle
+  winsparkle:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/winsparkle

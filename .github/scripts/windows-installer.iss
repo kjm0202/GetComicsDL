@@ -19,3 +19,12 @@ Source: "{#Crt}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\GetComicsDL"; Filename: "{app}\GetComicsDL.exe"
+
+[Run]
+Filename: "{app}\GetComicsDL.exe"; Flags: nowait; Check: IsUpdate
+
+[Code]
+function IsUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;

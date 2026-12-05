@@ -31,6 +31,11 @@ app="$stage/GetComicsDL.app"
 mkdir -m 755 "$stage"
 ditto build/macos/Build/Products/Release/GetComicsDL.app "$app"
 sign=(codesign --force --timestamp --keychain "$keychain" --sign "$identity")
+# Re-sign Sparkle's nested helpers before the framework with our Developer ID.
+sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/Current"
+for helper in "$sparkle"/XPCServices/*.xpc "$sparkle/Autoupdate" "$sparkle/Updater.app"; do
+  "${sign[@]}" --options runtime --preserve-metadata=entitlements "$helper"
+done
 # Sign the embedded native libraries before sealing their containing bundles.
 while IFS= read -r -d '' item; do
   "${sign[@]}" --options runtime "$item"

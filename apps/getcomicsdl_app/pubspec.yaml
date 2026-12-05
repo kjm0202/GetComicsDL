@@ -8,6 +8,21 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  auto_updater:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/auto_updater
+  auto_updater_sparkle:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/auto_updater_sparkle
+  auto_updater_winsparkle:
+    git:
+      url: https://github.com/leanflutter/auto_updater.git
+      ref: ee77e9883b942cd831158371c46b126c85f887f4
+      path: packages/auto_updater_winsparkle
   cupertino_icons: ^2.0.0
   # Sidebar selection fix from gunumdogdu/cupertino_native_better#221.
   cupertino_native_better:
