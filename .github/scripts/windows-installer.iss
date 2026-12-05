@@ -12,6 +12,11 @@ OutputBaseFilename={#InstallerName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+ShowLanguageDialog=no
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Files]
 Source: "{#Bundle}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -21,6 +26,7 @@ Source: "{#Crt}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{userprograms}\GetComicsDL"; Filename: "{app}\GetComicsDL.exe"
 
 [Run]
+Filename: "{app}\GetComicsDL.exe"; Description: "{cm:LaunchProgram,GetComicsDL}"; Flags: postinstall nowait skipifsilent; Check: not IsUpdate
 Filename: "{app}\GetComicsDL.exe"; Flags: nowait; Check: IsUpdate
 
 [Code]
