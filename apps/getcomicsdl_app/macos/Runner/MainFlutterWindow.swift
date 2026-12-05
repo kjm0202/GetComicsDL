@@ -1,11 +1,43 @@
 import Cocoa
 import FlutterMacOS
+import Sparkle
 
 class MainFlutterWindow: NSWindow {
   private var toolbarObservation: NSKeyValueObservation?
   private var toolbarItemsObservation: NSKeyValueObservation?
   private var centeredItemsObservation: NSKeyValueObservation?
   private var isSyncingCenteredSearch = false
+
+  private var updateObservations: [NSKeyValueObservation] = []
+
+  private func connectUpdateSettings(_ messenger: FlutterBinaryMessenger) {
+    let settings = SPUUpdaterSettings(hostBundle: .main)
+    let channel = FlutterMethodChannel(name: "kr.ven0m.getcomicsdl/update-settings", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "read":
+        result(["checks": settings.automaticallyChecksForUpdates, "downloads": settings.automaticallyDownloadsUpdates])
+      case "setChecks", "setDownloads":
+        guard let enabled = call.arguments as? Bool else {
+          result(FlutterError(code: "invalid_setting", message: "Expected a boolean", details: nil))
+          return
+        }
+        if call.method == "setChecks" {
+          settings.automaticallyChecksForUpdates = enabled
+        } else {
+          settings.automaticallyDownloadsUpdates = enabled
+        }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    updateObservations = [\SPUUpdaterSettings.automaticallyChecksForUpdates, \.automaticallyDownloadsUpdates].map { keyPath in
+      settings.observe(keyPath, options: [.new]) { _, _ in
+        DispatchQueue.main.async { channel.invokeMethod("changed", arguments: nil) }
+      }
+    }
+  }
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -16,6 +48,7 @@ class MainFlutterWindow: NSWindow {
     self.center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    connectUpdateSettings(flutterViewController.engine.binaryMessenger)
     observeToolbarForCenteredSearch()
 
     super.awakeFromNib()

@@ -17,6 +17,13 @@
   "openFolderAction": "폴더 열기",
 
   "confirm": "확인",
+  "softwareUpdates": "소프트웨어 업데이트",
+  "autoCheckUpdates": "자동으로 업데이트 확인",
+  "autoDownloadUpdates": "자동으로 업데이트 다운로드",
+  "checkUpdatesNow": "지금 업데이트 확인",
+  "upToDate": "최신 버전을 사용 중입니다.",
+  "updatesUnavailable": "배포용 설치 파일에서 앱 내 업데이트를 사용할 수 있습니다.",
+  "updateSettingsError": "업데이트 기능을 사용할 수 없습니다. 다시 시도하세요.",
   "installAndRestart": "설치 후 재시작",
   "appUpdateFailed": "업데이트에 실패했습니다. AppImage 폴더에 쓰기 권한이 있는지 확인한 뒤 다시 시도하세요.",
   "cancel": "취소",

@@ -6,8 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
-import 'platform/desktop_updates.dart';
-import 'state/core_providers.dart';
+import 'state/update_providers.dart';
 import 'ui/platform_style.dart';
 import 'ui/shells/linux_app_shell.dart';
 import 'ui/shells/macos_app_shell.dart';
@@ -33,9 +32,7 @@ Future<void> main() async {
     ),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    startDesktopUpdates(
-      () => container.read(downloadManagerProvider).pauseAll(),
-    );
+    container.read(updateInitializationProvider);
   });
 }
 

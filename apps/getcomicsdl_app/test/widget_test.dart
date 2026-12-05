@@ -6,10 +6,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:getcomicsdl/l10n/app_localizations.dart';
 import 'package:getcomicsdl/l10n/l10n_extensions.dart';
 import 'package:getcomicsdl/main.dart';
+import 'package:getcomicsdl/platform/desktop_updates.dart';
 import 'package:getcomicsdl/state/core_providers.dart';
+import 'package:getcomicsdl/state/update_providers.dart';
 import 'package:getcomicsdl/ui/adaptive/adaptive.dart';
 import 'package:getcomicsdl/ui/platform_style.dart';
 import 'package:getcomics_core/getcomics_core.dart';
+
+class _TestUpdates extends DesktopUpdates {
+  _TestUpdates({this.isAppImage = false});
+
+  @override
+  bool get available => true;
+  @override
+  final bool isAppImage;
+
+  bool checks = false;
+  bool downloads = false;
+  int checkCount = 0;
+
+  @override
+  Future<void> initialize(Future<void> Function() pauseDownloads) async {}
+  @override
+  Future<UpdatePreferences> readNativePreferences() async =>
+      (checks: checks, downloads: downloads);
+  @override
+  Future<void> setNativeChecks(bool enabled) async => checks = enabled;
+  @override
+  Future<void> setDownloads(bool enabled) async => downloads = enabled;
+  @override
+  Future<String?> check() async {
+    checkCount++;
+    return isAppImage ? '1.2.0' : null;
+  }
+}
 
 class _FakeDataSource implements GetComicsDataSource {
   _FakeDataSource(this.posts, {this.pages});
@@ -440,6 +470,111 @@ void main() {
       },
     );
   }
+
+  group('Software updates', () {
+    testWidgets(
+      'update settings reflect consent and allow manual checks while off',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1360, 860));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final updates = _TestUpdates();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              uiStyleProvider.overrideWith(
+                () => _FixedUiStyleNotifier(UiStyle.macos),
+              ),
+              appStateStoreProvider.overrideWithValue(
+                _InMemoryAppStateStore(
+                  initialTasks: [],
+                  initialLanguageCode: 'en',
+                  downloadDir: Directory.systemTemp.path,
+                ),
+              ),
+              dataSourceProvider.overrideWithValue(_FakeDataSource(const [])),
+              desktopUpdatesProvider.overrideWithValue(updates),
+            ],
+            child: const GetComicsApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Settings'));
+        await tester.pumpAndSettle();
+        Finder toggle(String label) => find.byWidgetPredicate(
+          (w) => w is AdaptiveSwitch && w.semanticLabel == label,
+        );
+        const checks = 'Automatically check for updates';
+        const downloads = 'Automatically download updates';
+        final checkButton = find.text('Check for updates now');
+        await tester.ensureVisible(checkButton);
+        expect(tester.widget<AdaptiveSwitch>(toggle(checks)).value, isFalse);
+        expect(toggle(downloads), findsNothing);
+        expect(updates.checkCount, 0);
+        await tester.tap(checkButton);
+        await tester.pumpAndSettle();
+        expect(updates.checkCount, 1);
+        expect(updates.checks, isFalse);
+        tester.widget<AdaptiveSwitch>(toggle(checks)).onChanged(true);
+        await tester.pumpAndSettle();
+        expect(updates.checks, isTrue);
+        tester.widget<AdaptiveSwitch>(toggle(downloads)).onChanged(true);
+        await tester.pumpAndSettle();
+        expect(updates.downloads, isTrue);
+        tester.widget<AdaptiveSwitch>(toggle(checks)).onChanged(false);
+        await tester.pumpAndSettle();
+        expect(toggle(downloads), findsNothing);
+        expect(updates.checkCount, 1);
+      },
+    );
+
+    testWidgets('AppImage respects saved opt-out and offers a manual update', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1360, 860));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final updates = _TestUpdates(isAppImage: true);
+      final store = _InMemoryAppStateStore(
+        initialTasks: [],
+        initialLanguageCode: 'en',
+        downloadDir: Directory.systemTemp.path,
+      );
+      await store.saveSettings(
+        store.currentSettings.copyWith(checkForAppImageUpdates: false),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uiStyleProvider.overrideWith(
+              () => _FixedUiStyleNotifier(UiStyle.linux),
+            ),
+            appStateStoreProvider.overrideWithValue(store),
+            dataSourceProvider.overrideWithValue(_FakeDataSource(const [])),
+            desktopUpdatesProvider.overrideWithValue(updates),
+          ],
+          child: const GetComicsApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(updates.checkCount, 0);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      final checkButton = find.text('Check for updates now');
+      await tester.ensureVisible(checkButton);
+      await tester.tap(checkButton);
+      await tester.pumpAndSettle();
+      expect(updates.checkCount, 1);
+      expect(find.text('GetComicsDL 1.2.0'), findsOneWidget);
+      expect(store.currentSettings.checkForAppImageUpdates, isFalse);
+      final toggle = find.byWidgetPredicate(
+        (w) =>
+            w is AdaptiveSwitch &&
+            w.semanticLabel == 'Automatically check for updates',
+      );
+      tester.widget<AdaptiveSwitch>(toggle).onChanged(true);
+      await tester.pumpAndSettle();
+      expect(store.currentSettings.checkForAppImageUpdates, isTrue);
+    });
+  });
 
   group('Localization', () {
     testWidgets(

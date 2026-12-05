@@ -17,6 +17,13 @@
   "openFolderAction": "Ouvrir le dossier",
 
   "confirm": "Confirmer",
+  "softwareUpdates": "Mises à jour du logiciel",
+  "autoCheckUpdates": "Rechercher automatiquement les mises à jour",
+  "autoDownloadUpdates": "Télécharger automatiquement les mises à jour",
+  "checkUpdatesNow": "Rechercher les mises à jour",
+  "upToDate": "Vous utilisez la dernière version.",
+  "updatesUnavailable": "Les mises à jour intégrées sont disponibles dans les versions distribuées.",
+  "updateSettingsError": "Impossible d’accéder au service de mise à jour. Réessayez.",
   "installAndRestart": "Installer et redémarrer",
   "appUpdateFailed": "La mise à jour a échoué. Vérifiez les droits d’écriture du dossier AppImage et réessayez.",
   "cancel": "Annuler",

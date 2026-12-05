@@ -60,6 +60,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get confirm => 'Bestätigen';
 
   @override
+  String get softwareUpdates => 'Softwareupdates';
+
+  @override
+  String get autoCheckUpdates => 'Automatisch nach Updates suchen';
+
+  @override
+  String get autoDownloadUpdates => 'Updates automatisch laden';
+
+  @override
+  String get checkUpdatesNow => 'Jetzt nach Updates suchen';
+
+  @override
+  String get upToDate => 'Sie verwenden die aktuelle Version.';
+
+  @override
+  String get updatesUnavailable =>
+      'In-App-Updates sind in den Veröffentlichungspaketen verfügbar.';
+
+  @override
+  String get updateSettingsError =>
+      'Der Updater ist nicht erreichbar. Bitte erneut versuchen.';
+
+  @override
   String get installAndRestart => 'Installieren und neu starten';
 
   @override

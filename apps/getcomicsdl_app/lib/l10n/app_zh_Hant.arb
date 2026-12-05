@@ -17,6 +17,13 @@
   "openFolderAction": "開啟資料夾",
 
   "confirm": "確認",
+  "softwareUpdates": "軟體更新",
+  "autoCheckUpdates": "自動檢查更新",
+  "autoDownloadUpdates": "自動下載更新",
+  "checkUpdatesNow": "立即檢查更新",
+  "upToDate": "目前已是最新版本。",
+  "updatesUnavailable": "發行版安裝套件支援應用程式內更新。",
+  "updateSettingsError": "無法存取更新程式，請再試一次。",
   "installAndRestart": "安裝並重新啟動",
   "appUpdateFailed": "更新失敗。請檢查 AppImage 資料夾的寫入權限，然後再試一次。",
   "cancel": "取消",

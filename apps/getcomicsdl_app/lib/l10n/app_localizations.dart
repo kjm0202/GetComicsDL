@@ -210,6 +210,48 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @softwareUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Software updates'**
+  String get softwareUpdates;
+
+  /// No description provided for @autoCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically check for updates'**
+  String get autoCheckUpdates;
+
+  /// No description provided for @autoDownloadUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically download updates'**
+  String get autoDownloadUpdates;
+
+  /// No description provided for @checkUpdatesNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates now'**
+  String get checkUpdatesNow;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re up to date.'**
+  String get upToDate;
+
+  /// No description provided for @updatesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app updates are available in release packages.'**
+  String get updatesUnavailable;
+
+  /// No description provided for @updateSettingsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t access the updater. Please try again.'**
+  String get updateSettingsError;
+
   /// No description provided for @installAndRestart.
   ///
   /// In en, this message translates to:

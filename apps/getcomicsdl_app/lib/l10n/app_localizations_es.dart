@@ -60,6 +60,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirm => 'Confirmar';
 
   @override
+  String get softwareUpdates => 'Actualizaciones de software';
+
+  @override
+  String get autoCheckUpdates => 'Buscar actualizaciones automáticamente';
+
+  @override
+  String get autoDownloadUpdates => 'Descargar actualizaciones automáticamente';
+
+  @override
+  String get checkUpdatesNow => 'Buscar actualizaciones ahora';
+
+  @override
+  String get upToDate => 'Tienes la última versión.';
+
+  @override
+  String get updatesUnavailable =>
+      'Las actualizaciones integradas están disponibles en los paquetes de distribución.';
+
+  @override
+  String get updateSettingsError =>
+      'No se pudo acceder al actualizador. Inténtalo de nuevo.';
+
+  @override
   String get installAndRestart => 'Instalar y reiniciar';
 
   @override

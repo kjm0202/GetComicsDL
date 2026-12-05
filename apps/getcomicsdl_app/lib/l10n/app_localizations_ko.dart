@@ -59,6 +59,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get confirm => '확인';
 
   @override
+  String get softwareUpdates => '소프트웨어 업데이트';
+
+  @override
+  String get autoCheckUpdates => '자동으로 업데이트 확인';
+
+  @override
+  String get autoDownloadUpdates => '자동으로 업데이트 다운로드';
+
+  @override
+  String get checkUpdatesNow => '지금 업데이트 확인';
+
+  @override
+  String get upToDate => '최신 버전을 사용 중입니다.';
+
+  @override
+  String get updatesUnavailable => '배포용 설치 파일에서 앱 내 업데이트를 사용할 수 있습니다.';
+
+  @override
+  String get updateSettingsError => '업데이트 기능을 사용할 수 없습니다. 다시 시도하세요.';
+
+  @override
   String get installAndRestart => '설치 후 재시작';
 
   @override

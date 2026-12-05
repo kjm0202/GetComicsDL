@@ -59,6 +59,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get confirm => '确定';
 
   @override
+  String get softwareUpdates => '软件更新';
+
+  @override
+  String get autoCheckUpdates => '自动检查更新';
+
+  @override
+  String get autoDownloadUpdates => '自动下载更新';
+
+  @override
+  String get checkUpdatesNow => '立即检查更新';
+
+  @override
+  String get upToDate => '当前已是最新版本。';
+
+  @override
+  String get updatesUnavailable => '发行版安装包支持应用内更新。';
+
+  @override
+  String get updateSettingsError => '无法访问更新程序，请重试。';
+
+  @override
   String get installAndRestart => '安装并重启';
 
   @override
@@ -714,6 +735,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get confirm => '確認';
+
+  @override
+  String get softwareUpdates => '軟體更新';
+
+  @override
+  String get autoCheckUpdates => '自動檢查更新';
+
+  @override
+  String get autoDownloadUpdates => '自動下載更新';
+
+  @override
+  String get checkUpdatesNow => '立即檢查更新';
+
+  @override
+  String get upToDate => '目前已是最新版本。';
+
+  @override
+  String get updatesUnavailable => '發行版安裝套件支援應用程式內更新。';
+
+  @override
+  String get updateSettingsError => '無法存取更新程式，請再試一次。';
 
   @override
   String get installAndRestart => '安裝並重新啟動';

@@ -17,6 +17,13 @@
   "openFolderAction": "打开文件夹",
 
   "confirm": "确定",
+  "softwareUpdates": "软件更新",
+  "autoCheckUpdates": "自动检查更新",
+  "autoDownloadUpdates": "自动下载更新",
+  "checkUpdatesNow": "立即检查更新",
+  "upToDate": "当前已是最新版本。",
+  "updatesUnavailable": "发行版安装包支持应用内更新。",
+  "updateSettingsError": "无法访问更新程序，请重试。",
   "installAndRestart": "安装并重启",
   "appUpdateFailed": "更新失败。请检查 AppImage 文件夹的写入权限，然后重试。",
   "cancel": "取消",

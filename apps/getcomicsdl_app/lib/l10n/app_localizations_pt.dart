@@ -60,6 +60,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirm => 'Confirmar';
 
   @override
+  String get softwareUpdates => 'Atualizações de software';
+
+  @override
+  String get autoCheckUpdates => 'Verificar atualizações automaticamente';
+
+  @override
+  String get autoDownloadUpdates => 'Baixar atualizações automaticamente';
+
+  @override
+  String get checkUpdatesNow => 'Verificar atualizações agora';
+
+  @override
+  String get upToDate => 'Você está usando a versão mais recente.';
+
+  @override
+  String get updatesUnavailable =>
+      'As atualizações no aplicativo estão disponíveis nos pacotes de distribuição.';
+
+  @override
+  String get updateSettingsError =>
+      'Não foi possível acessar o atualizador. Tente novamente.';
+
+  @override
   String get installAndRestart => 'Instalar e reiniciar';
 
   @override

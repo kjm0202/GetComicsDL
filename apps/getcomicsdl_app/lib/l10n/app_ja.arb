@@ -17,6 +17,13 @@
   "openFolderAction": "フォルダを開く",
 
   "confirm": "OK",
+  "softwareUpdates": "ソフトウェアアップデート",
+  "autoCheckUpdates": "アップデートを自動的に確認",
+  "autoDownloadUpdates": "アップデートを自動的にダウンロード",
+  "checkUpdatesNow": "今すぐアップデートを確認",
+  "upToDate": "最新バージョンを使用中です。",
+  "updatesUnavailable": "アプリ内アップデートは配布版で利用できます。",
+  "updateSettingsError": "アップデート機能を利用できません。もう一度お試しください。",
   "installAndRestart": "インストールして再起動",
   "appUpdateFailed": "更新に失敗しました。AppImage フォルダーへの書き込み権限を確認して、もう一度お試しください。",
   "cancel": "キャンセル",

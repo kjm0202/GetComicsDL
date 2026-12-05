@@ -17,6 +17,13 @@
   "openFolderAction": "Abrir pasta",
 
   "confirm": "Confirmar",
+  "softwareUpdates": "Atualizações de software",
+  "autoCheckUpdates": "Verificar atualizações automaticamente",
+  "autoDownloadUpdates": "Baixar atualizações automaticamente",
+  "checkUpdatesNow": "Verificar atualizações agora",
+  "upToDate": "Você está usando a versão mais recente.",
+  "updatesUnavailable": "As atualizações no aplicativo estão disponíveis nos pacotes de distribuição.",
+  "updateSettingsError": "Não foi possível acessar o atualizador. Tente novamente.",
   "installAndRestart": "Instalar e reiniciar",
   "appUpdateFailed": "Falha na atualização. Confira as permissões de gravação da pasta do AppImage e tente novamente.",
   "cancel": "Cancelar",

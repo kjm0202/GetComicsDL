@@ -59,6 +59,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get confirm => 'OK';
 
   @override
+  String get softwareUpdates => 'ソフトウェアアップデート';
+
+  @override
+  String get autoCheckUpdates => 'アップデートを自動的に確認';
+
+  @override
+  String get autoDownloadUpdates => 'アップデートを自動的にダウンロード';
+
+  @override
+  String get checkUpdatesNow => '今すぐアップデートを確認';
+
+  @override
+  String get upToDate => '最新バージョンを使用中です。';
+
+  @override
+  String get updatesUnavailable => 'アプリ内アップデートは配布版で利用できます。';
+
+  @override
+  String get updateSettingsError => 'アップデート機能を利用できません。もう一度お試しください。';
+
+  @override
   String get installAndRestart => 'インストールして再起動';
 
   @override

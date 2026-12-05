@@ -17,6 +17,13 @@
   "openFolderAction": "Apri cartella",
 
   "confirm": "Conferma",
+  "softwareUpdates": "Aggiornamenti software",
+  "autoCheckUpdates": "Cerca aggiornamenti automaticamente",
+  "autoDownloadUpdates": "Scarica aggiornamenti automaticamente",
+  "checkUpdatesNow": "Cerca aggiornamenti ora",
+  "upToDate": "La versione è aggiornata.",
+  "updatesUnavailable": "Gli aggiornamenti in-app sono disponibili nei pacchetti di rilascio.",
+  "updateSettingsError": "Impossibile accedere al servizio di aggiornamento. Riprova.",
   "installAndRestart": "Installa e riavvia",
   "appUpdateFailed": "Aggiornamento non riuscito. Verifica i permessi di scrittura della cartella AppImage e riprova.",
   "cancel": "Annulla",

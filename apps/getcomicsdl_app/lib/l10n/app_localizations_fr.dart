@@ -60,6 +60,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirm => 'Confirmer';
 
   @override
+  String get softwareUpdates => 'Mises à jour du logiciel';
+
+  @override
+  String get autoCheckUpdates => 'Rechercher automatiquement les mises à jour';
+
+  @override
+  String get autoDownloadUpdates =>
+      'Télécharger automatiquement les mises à jour';
+
+  @override
+  String get checkUpdatesNow => 'Rechercher les mises à jour';
+
+  @override
+  String get upToDate => 'Vous utilisez la dernière version.';
+
+  @override
+  String get updatesUnavailable =>
+      'Les mises à jour intégrées sont disponibles dans les versions distribuées.';
+
+  @override
+  String get updateSettingsError =>
+      'Impossible d’accéder au service de mise à jour. Réessayez.';
+
+  @override
   String get installAndRestart => 'Installer et redémarrer';
 
   @override

@@ -17,6 +17,13 @@
   "openFolderAction": "Abrir carpeta",
 
   "confirm": "Confirmar",
+  "softwareUpdates": "Actualizaciones de software",
+  "autoCheckUpdates": "Buscar actualizaciones automáticamente",
+  "autoDownloadUpdates": "Descargar actualizaciones automáticamente",
+  "checkUpdatesNow": "Buscar actualizaciones ahora",
+  "upToDate": "Tienes la última versión.",
+  "updatesUnavailable": "Las actualizaciones integradas están disponibles en los paquetes de distribución.",
+  "updateSettingsError": "No se pudo acceder al actualizador. Inténtalo de nuevo.",
   "installAndRestart": "Instalar y reiniciar",
   "appUpdateFailed": "Error al actualizar. Comprueba los permisos de escritura de la carpeta de la AppImage y vuelve a intentarlo.",
   "cancel": "Cancelar",

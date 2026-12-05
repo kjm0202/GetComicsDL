@@ -17,6 +17,13 @@
   "openFolderAction": "Klasörü Aç",
 
   "confirm": "Onayla",
+  "softwareUpdates": "Yazılım güncellemeleri",
+  "autoCheckUpdates": "Güncellemeleri otomatik denetle",
+  "autoDownloadUpdates": "Güncellemeleri otomatik indir",
+  "checkUpdatesNow": "Güncellemeleri şimdi denetle",
+  "upToDate": "En son sürümü kullanıyorsunuz.",
+  "updatesUnavailable": "Uygulama içi güncellemeler yayımlanan paketlerde kullanılabilir.",
+  "updateSettingsError": "Güncelleyiciye erişilemedi. Tekrar deneyin.",
   "installAndRestart": "Yükle ve yeniden başlat",
   "appUpdateFailed": "Güncelleme başarısız. AppImage klasörüne yazma izniniz olduğunu kontrol edip tekrar deneyin.",
   "cancel": "İptal",

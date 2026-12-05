@@ -17,6 +17,13 @@
   "openFolderAction": "Ordner öffnen",
 
   "confirm": "Bestätigen",
+  "softwareUpdates": "Softwareupdates",
+  "autoCheckUpdates": "Automatisch nach Updates suchen",
+  "autoDownloadUpdates": "Updates automatisch laden",
+  "checkUpdatesNow": "Jetzt nach Updates suchen",
+  "upToDate": "Sie verwenden die aktuelle Version.",
+  "updatesUnavailable": "In-App-Updates sind in den Veröffentlichungspaketen verfügbar.",
+  "updateSettingsError": "Der Updater ist nicht erreichbar. Bitte erneut versuchen.",
   "installAndRestart": "Installieren und neu starten",
   "appUpdateFailed": "Update fehlgeschlagen. Prüfen Sie die Schreibrechte für den AppImage-Ordner und versuchen Sie es erneut.",
   "cancel": "Abbrechen",

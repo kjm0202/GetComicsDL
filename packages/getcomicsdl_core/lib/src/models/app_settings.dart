@@ -78,6 +78,7 @@ class AppSettings {
     this.notifyOnFailure = true,
     this.notifyOnlyWhenBackground = true,
     this.notificationSound = true,
+    this.checkForAppImageUpdates = true,
     this.languageCode,
   });
 
@@ -94,6 +95,7 @@ class AppSettings {
   final bool notifyOnFailure;
   final bool notifyOnlyWhenBackground;
   final bool notificationSound;
+  final bool checkForAppImageUpdates;
 
   /// Preferred language code (`'en'`, `'ko'`), or `null` to follow OS locale (English fallback).
   final String? languageCode;
@@ -112,6 +114,7 @@ class AppSettings {
     bool? notifyOnFailure,
     bool? notifyOnlyWhenBackground,
     bool? notificationSound,
+    bool? checkForAppImageUpdates,
     String? languageCode,
     bool clearLanguageCode = false,
   }) =>
@@ -132,6 +135,7 @@ class AppSettings {
         notifyOnlyWhenBackground:
             notifyOnlyWhenBackground ?? this.notifyOnlyWhenBackground,
         notificationSound: notificationSound ?? this.notificationSound,
+        checkForAppImageUpdates: checkForAppImageUpdates ?? this.checkForAppImageUpdates,
         languageCode:
             clearLanguageCode ? null : (languageCode ?? this.languageCode),
       );
@@ -151,6 +155,7 @@ class AppSettings {
         'notifyOnFailure': notifyOnFailure,
         'notifyOnlyWhenBackground': notifyOnlyWhenBackground,
         'notificationSound': notificationSound,
+        'checkForAppImageUpdates': checkForAppImageUpdates,
         'languageCode': languageCode,
       };
 
@@ -199,6 +204,7 @@ class AppSettings {
       notifyOnlyWhenBackground:
           json['notifyOnlyWhenBackground'] as bool? ?? true,
       notificationSound: json['notificationSound'] as bool? ?? true,
+      checkForAppImageUpdates: json['checkForAppImageUpdates'] as bool? ?? true,
       languageCode: languageCode,
     );
   }

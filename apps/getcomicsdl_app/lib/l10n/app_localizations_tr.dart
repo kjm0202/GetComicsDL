@@ -60,6 +60,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get confirm => 'Onayla';
 
   @override
+  String get softwareUpdates => 'Yazılım güncellemeleri';
+
+  @override
+  String get autoCheckUpdates => 'Güncellemeleri otomatik denetle';
+
+  @override
+  String get autoDownloadUpdates => 'Güncellemeleri otomatik indir';
+
+  @override
+  String get checkUpdatesNow => 'Güncellemeleri şimdi denetle';
+
+  @override
+  String get upToDate => 'En son sürümü kullanıyorsunuz.';
+
+  @override
+  String get updatesUnavailable =>
+      'Uygulama içi güncellemeler yayımlanan paketlerde kullanılabilir.';
+
+  @override
+  String get updateSettingsError =>
+      'Güncelleyiciye erişilemedi. Tekrar deneyin.';
+
+  @override
   String get installAndRestart => 'Yükle ve yeniden başlat';
 
   @override

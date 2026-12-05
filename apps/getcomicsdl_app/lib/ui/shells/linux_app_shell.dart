@@ -82,15 +82,12 @@ class LinuxAppShell extends ConsumerWidget {
                 ],
               );
 
-              if (Platform.isLinux) {
-                return Scaffold(
-                  appBar: const yaru.YaruWindowTitleBar(
-                    title: Text('GetComicsDL'),
-                  ),
-                  body: AppImageUpdateBanner(child: body),
-                );
-              }
-              return Scaffold(body: body);
+              return Scaffold(
+                appBar: Platform.isLinux
+                    ? const yaru.YaruWindowTitleBar(title: Text('GetComicsDL'))
+                    : null,
+                body: AppImageUpdateBanner(child: body),
+              );
             },
           ),
         );

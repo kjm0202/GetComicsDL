@@ -24,6 +24,13 @@
   "openFolderAction": "Open Folder",
 
   "confirm": "Confirm",
+  "softwareUpdates": "Software updates",
+  "autoCheckUpdates": "Automatically check for updates",
+  "autoDownloadUpdates": "Automatically download updates",
+  "checkUpdatesNow": "Check for updates now",
+  "upToDate": "You’re up to date.",
+  "updatesUnavailable": "In-app updates are available in release packages.",
+  "updateSettingsError": "Couldn’t access the updater. Please try again.",
   "installAndRestart": "Install and restart",
   "appUpdateFailed": "Update failed. Check that you can write to the AppImage folder and try again.",
   "cancel": "Cancel",

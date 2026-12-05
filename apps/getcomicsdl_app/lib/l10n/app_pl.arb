@@ -17,6 +17,13 @@
   "openFolderAction": "Otwórz folder",
 
   "confirm": "Potwierdź",
+  "softwareUpdates": "Aktualizacje programu",
+  "autoCheckUpdates": "Automatycznie sprawdzaj aktualizacje",
+  "autoDownloadUpdates": "Automatycznie pobieraj aktualizacje",
+  "checkUpdatesNow": "Sprawdź aktualizacje teraz",
+  "upToDate": "Używasz najnowszej wersji.",
+  "updatesUnavailable": "Aktualizacje w aplikacji są dostępne w pakietach wydania.",
+  "updateSettingsError": "Nie udało się uruchomić aktualizacji. Spróbuj ponownie.",
   "installAndRestart": "Zainstaluj i uruchom ponownie",
   "appUpdateFailed": "Aktualizacja nie powiodła się. Sprawdź uprawnienia zapisu do folderu AppImage i spróbuj ponownie.",
   "cancel": "Anuluj",

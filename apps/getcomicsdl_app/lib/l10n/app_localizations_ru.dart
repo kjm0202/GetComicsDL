@@ -60,6 +60,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get confirm => 'Подтвердить';
 
   @override
+  String get softwareUpdates => 'Обновления приложения';
+
+  @override
+  String get autoCheckUpdates => 'Автоматически проверять обновления';
+
+  @override
+  String get autoDownloadUpdates => 'Автоматически скачивать обновления';
+
+  @override
+  String get checkUpdatesNow => 'Проверить обновления сейчас';
+
+  @override
+  String get upToDate => 'Установлена последняя версия.';
+
+  @override
+  String get updatesUnavailable =>
+      'Обновления из приложения доступны в сборках релиза.';
+
+  @override
+  String get updateSettingsError =>
+      'Не удалось открыть службу обновлений. Попробуйте ещё раз.';
+
+  @override
   String get installAndRestart => 'Установить и перезапустить';
 
   @override
