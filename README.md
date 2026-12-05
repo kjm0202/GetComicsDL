@@ -18,7 +18,7 @@ Open the version you want under **Releases** and download the file for your oper
 | Windows x64 | `GetComicsDL-v…-windows-setup.exe` | Run the installer, then open **GetComicsDL** from the Start menu. |
 | Linux x64 | `GetComicsDL-v…-linux.AppImage` | Run `chmod +x <filename>`, then launch the file. |
 
-macOS and Windows releases with the updater check for a new stable version at startup. Choose Install in the update window to install and relaunch the app. Download new Linux AppImages from Releases.
+macOS and Windows releases with the updater check for a new stable version at startup. Choose Install in the update window to install and relaunch the app. On Linux, launch the AppImage from a writable folder. Choose **Install and restart** to download the changed blocks and verify the replacement. In-app updates require Python 3 and OpenSSL 3 or later. The AppImage also supports external AppImageUpdate clients.
 
 > [!NOTE]
 > While the macOS build is code-signed, the Windows build is not currently signed, so a security warning may appear when installing or running it.

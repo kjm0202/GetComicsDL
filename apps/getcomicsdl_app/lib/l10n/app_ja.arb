@@ -17,6 +17,8 @@
   "openFolderAction": "フォルダを開く",
 
   "confirm": "OK",
+  "installAndRestart": "インストールして再起動",
+  "appUpdateFailed": "更新に失敗しました。AppImage フォルダーへの書き込み権限を確認して、もう一度お試しください。",
   "cancel": "キャンセル",
   "close": "閉じる",
   "delete": "削除",

@@ -60,6 +60,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get confirm => 'Bestätigen';
 
   @override
+  String get installAndRestart => 'Installieren und neu starten';
+
+  @override
+  String get appUpdateFailed =>
+      'Update fehlgeschlagen. Prüfen Sie die Schreibrechte für den AppImage-Ordner und versuchen Sie es erneut.';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

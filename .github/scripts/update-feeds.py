@@ -1,9 +1,12 @@
-"""Create Sparkle and WinSparkle feeds for the final, packaged release files."""
+"""Sign the Linux update manifest and the macOS and Windows update enclosures."""
 import base64
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 
 
@@ -29,6 +32,26 @@ def main():
     )
     if len(expected) != 44 or public_der != expected:
         raise ValueError("Release signing key differs from the embedded Ed25519 key")
+
+    image = Path("packages") / f"GetComicsDL-{tag}-linux.AppImage"
+    control = image.with_suffix(".AppImage.zsync")
+    digest = hashlib.sha256()
+    with image.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    payload = json.dumps({
+        "version": version, "sha256": digest.hexdigest(),
+        "zsyncSha256": hashlib.sha256(control.read_bytes()).hexdigest(),
+    }).encode()
+    with tempfile.NamedTemporaryFile() as manifest:
+        manifest.write(payload)
+        manifest.flush()
+        signature = openssl("pkeyutl", "-sign", "-rawin", "-inkey", "/dev/stdin",
+                            "-in", manifest.name, private_key=key)
+    (image.parent / "appimage-update.json").write_text(json.dumps({
+        "payload": base64.b64encode(payload).decode(),
+        "signature": base64.b64encode(signature).decode(),
+    }))
 
     ns = "http://www.andymatuschak.org/xml-namespaces/sparkle"
     ET.register_namespace("sparkle", ns)

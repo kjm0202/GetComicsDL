@@ -17,6 +17,8 @@
   "openFolderAction": "Abrir pasta",
 
   "confirm": "Confirmar",
+  "installAndRestart": "Instalar e reiniciar",
+  "appUpdateFailed": "Falha na atualização. Confira as permissões de gravação da pasta do AppImage e tente novamente.",
   "cancel": "Cancelar",
   "close": "Fechar",
   "delete": "Excluir",

@@ -57,7 +57,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libx11-dev desktop-file-utils squashfs-tools
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libx11-dev desktop-file-utils squashfs-tools zsync
 
       - run: flutter pub get --enforce-lockfile
       - run: dart test
@@ -129,6 +129,9 @@ jobs:
 
       - name: Package Linux AppImage
         if: runner.os == 'Linux'
+        env:
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+          APP_VERSION: ${{ steps.release.outputs.version }}
         run: bash ../../.github/scripts/package-appimage.sh "${{ steps.release.outputs.name }}.AppImage"
 
       - uses: actions/upload-artifact@v4
@@ -170,7 +173,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         shell: bash
         run: |
-          files=("packages/GetComicsDL-$TAG-macos.dmg" "packages/GetComicsDL-$TAG-windows-setup.exe" "packages/GetComicsDL-$TAG-linux.AppImage" packages/appcast-{macos,windows}.xml)
+          files=("packages/GetComicsDL-$TAG-macos.dmg" "packages/GetComicsDL-$TAG-windows-setup.exe" "packages/GetComicsDL-$TAG-linux.AppImage" packages/appcast-{macos,windows}.xml "packages/GetComicsDL-$TAG-linux.AppImage.zsync" packages/appimage-update.json)
           for file in "${files[@]}"; do test -s "$file"; done
 
           # Keep partial uploads in a draft so reruns can safely finish them.

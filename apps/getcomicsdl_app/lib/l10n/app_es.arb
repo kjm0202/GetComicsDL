@@ -17,6 +17,8 @@
   "openFolderAction": "Abrir carpeta",
 
   "confirm": "Confirmar",
+  "installAndRestart": "Instalar y reiniciar",
+  "appUpdateFailed": "Error al actualizar. Comprueba los permisos de escritura de la carpeta de la AppImage y vuelve a intentarlo.",
   "cancel": "Cancelar",
   "close": "Cerrar",
   "delete": "Eliminar",

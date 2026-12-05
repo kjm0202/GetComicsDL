@@ -7,6 +7,7 @@ import 'package:yaru/yaru.dart' as yaru;
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_extensions.dart';
 import '../../state/core_providers.dart';
+import '../widgets/appimage_update_banner.dart';
 import 'shell_controller.dart';
 
 /// Linux desktop shell built on [yaru.YaruTheme] + [MaterialApp] + Yaru widgets.
@@ -86,7 +87,7 @@ class LinuxAppShell extends ConsumerWidget {
                   appBar: const yaru.YaruWindowTitleBar(
                     title: Text('GetComicsDL'),
                   ),
-                  body: body,
+                  body: AppImageUpdateBanner(child: body),
                 );
               }
               return Scaffold(body: body);

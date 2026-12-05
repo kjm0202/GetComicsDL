@@ -18,7 +18,7 @@
 | Windows x64 | `GetComicsDL-v…-windows-setup.exe` | 설치 파일을 실행한 뒤 시작 메뉴에서 **GetComicsDL**을 엽니다. |
 | Linux x64 | `GetComicsDL-v…-linux.AppImage` | `chmod +x 파일명`으로 실행 권한을 준 뒤 파일을 실행합니다. |
 
-자동 업데이트 기능이 포함된 macOS·Windows 릴리스는 시작할 때 새 안정 버전을 확인합니다. 업데이트 창에서 설치를 선택하면 앱이 재시작됩니다. Linux AppImage는 Releases에서 새 파일을 다운로드하세요.
+자동 업데이트 기능이 포함된 macOS·Windows 릴리스는 시작할 때 새 안정 버전을 확인합니다. 업데이트 창에서 설치를 선택하면 앱이 재시작됩니다. Linux에서는 쓰기 가능한 폴더에서 AppImage를 실행하세요. **설치 후 재시작**을 선택하면 변경된 블록을 내려받아 검증하고 같은 경로에서 다시 실행합니다. 앱 내 업데이트에는 Python 3와 OpenSSL 3 이상이 필요하며 외부 AppImageUpdate 도구도 사용할 수 있습니다.
 
 > [!NOTE]
 > 현재 macOS 버전은 코드 서명이 적용되어 있으나, Windows 버전은 별도의 코드 서명이 되어 있지 않아 설치 또는 실행 시 보안 경고가 표시될 수 있습니다.

@@ -60,6 +60,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get confirm => 'Onayla';
 
   @override
+  String get installAndRestart => 'Yükle ve yeniden başlat';
+
+  @override
+  String get appUpdateFailed =>
+      'Güncelleme başarısız. AppImage klasörüne yazma izniniz olduğunu kontrol edip tekrar deneyin.';
+
+  @override
   String get cancel => 'İptal';
 
   @override

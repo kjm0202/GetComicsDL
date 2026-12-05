@@ -17,6 +17,8 @@
   "openFolderAction": "打开文件夹",
 
   "confirm": "确定",
+  "installAndRestart": "安装并重启",
+  "appUpdateFailed": "更新失败。请检查 AppImage 文件夹的写入权限，然后重试。",
   "cancel": "取消",
   "close": "关闭",
   "delete": "删除",

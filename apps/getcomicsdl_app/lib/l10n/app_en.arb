@@ -24,6 +24,8 @@
   "openFolderAction": "Open Folder",
 
   "confirm": "Confirm",
+  "installAndRestart": "Install and restart",
+  "appUpdateFailed": "Update failed. Check that you can write to the AppImage folder and try again.",
   "cancel": "Cancel",
   "close": "Close",
   "delete": "Delete",

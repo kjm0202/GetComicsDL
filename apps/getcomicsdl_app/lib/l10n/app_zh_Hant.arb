@@ -17,6 +17,8 @@
   "openFolderAction": "開啟資料夾",
 
   "confirm": "確認",
+  "installAndRestart": "安裝並重新啟動",
+  "appUpdateFailed": "更新失敗。請檢查 AppImage 資料夾的寫入權限，然後再試一次。",
   "cancel": "取消",
   "close": "關閉",
   "delete": "刪除",

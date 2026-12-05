@@ -17,6 +17,8 @@
   "openFolderAction": "폴더 열기",
 
   "confirm": "확인",
+  "installAndRestart": "설치 후 재시작",
+  "appUpdateFailed": "업데이트에 실패했습니다. AppImage 폴더에 쓰기 권한이 있는지 확인한 뒤 다시 시도하세요.",
   "cancel": "취소",
   "close": "닫기",
   "delete": "삭제",

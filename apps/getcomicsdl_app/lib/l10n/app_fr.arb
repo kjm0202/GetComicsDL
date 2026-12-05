@@ -17,6 +17,8 @@
   "openFolderAction": "Ouvrir le dossier",
 
   "confirm": "Confirmer",
+  "installAndRestart": "Installer et redémarrer",
+  "appUpdateFailed": "La mise à jour a échoué. Vérifiez les droits d’écriture du dossier AppImage et réessayez.",
   "cancel": "Annuler",
   "close": "Fermer",
   "delete": "Supprimer",

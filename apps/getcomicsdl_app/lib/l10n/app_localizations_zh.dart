@@ -59,6 +59,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get confirm => '确定';
 
   @override
+  String get installAndRestart => '安装并重启';
+
+  @override
+  String get appUpdateFailed => '更新失败。请检查 AppImage 文件夹的写入权限，然后重试。';
+
+  @override
   String get cancel => '取消';
 
   @override
@@ -708,6 +714,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get confirm => '確認';
+
+  @override
+  String get installAndRestart => '安裝並重新啟動';
+
+  @override
+  String get appUpdateFailed => '更新失敗。請檢查 AppImage 資料夾的寫入權限，然後再試一次。';
 
   @override
   String get cancel => '取消';

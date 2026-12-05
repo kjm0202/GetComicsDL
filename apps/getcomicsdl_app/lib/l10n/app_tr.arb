@@ -17,6 +17,8 @@
   "openFolderAction": "Klasörü Aç",
 
   "confirm": "Onayla",
+  "installAndRestart": "Yükle ve yeniden başlat",
+  "appUpdateFailed": "Güncelleme başarısız. AppImage klasörüne yazma izniniz olduğunu kontrol edip tekrar deneyin.",
   "cancel": "İptal",
   "close": "Kapat",
   "delete": "Sil",

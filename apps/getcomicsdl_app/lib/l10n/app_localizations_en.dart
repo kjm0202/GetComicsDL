@@ -60,6 +60,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirm => 'Confirm';
 
   @override
+  String get installAndRestart => 'Install and restart';
+
+  @override
+  String get appUpdateFailed =>
+      'Update failed. Check that you can write to the AppImage folder and try again.';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

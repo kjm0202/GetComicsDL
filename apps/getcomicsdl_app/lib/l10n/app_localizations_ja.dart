@@ -59,6 +59,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get confirm => 'OK';
 
   @override
+  String get installAndRestart => 'インストールして再起動';
+
+  @override
+  String get appUpdateFailed =>
+      '更新に失敗しました。AppImage フォルダーへの書き込み権限を確認して、もう一度お試しください。';
+
+  @override
   String get cancel => 'キャンセル';
 
   @override

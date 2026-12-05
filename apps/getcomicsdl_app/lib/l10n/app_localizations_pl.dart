@@ -60,6 +60,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get confirm => 'Potwierdź';
 
   @override
+  String get installAndRestart => 'Zainstaluj i uruchom ponownie';
+
+  @override
+  String get appUpdateFailed =>
+      'Aktualizacja nie powiodła się. Sprawdź uprawnienia zapisu do folderu AppImage i spróbuj ponownie.';
+
+  @override
   String get cancel => 'Anuluj';
 
   @override

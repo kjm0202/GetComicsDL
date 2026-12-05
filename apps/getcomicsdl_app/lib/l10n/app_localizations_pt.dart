@@ -60,6 +60,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirm => 'Confirmar';
 
   @override
+  String get installAndRestart => 'Instalar e reiniciar';
+
+  @override
+  String get appUpdateFailed =>
+      'Falha na atualização. Confira as permissões de gravação da pasta do AppImage e tente novamente.';
+
+  @override
   String get cancel => 'Cancelar';
 
   @override

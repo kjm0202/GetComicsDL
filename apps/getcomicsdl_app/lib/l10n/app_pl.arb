@@ -17,6 +17,8 @@
   "openFolderAction": "Otwórz folder",
 
   "confirm": "Potwierdź",
+  "installAndRestart": "Zainstaluj i uruchom ponownie",
+  "appUpdateFailed": "Aktualizacja nie powiodła się. Sprawdź uprawnienia zapisu do folderu AppImage i spróbuj ponownie.",
   "cancel": "Anuluj",
   "close": "Zamknij",
   "delete": "Usuń",

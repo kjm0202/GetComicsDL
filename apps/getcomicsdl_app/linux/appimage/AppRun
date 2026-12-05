@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keep the original mount alive until the app has saved its download queue.
+appdir=${APPDIR:-$(dirname "$(readlink -f "$0")")}
+if [ -z "${APPIMAGE:-}" ] || [ ! -f "$appdir/update/config.json" ]; then
+  exec "$appdir/GetComicsDL" "$@"
+fi
+GETCOMICSDL_IMAGE_ID=$(stat -Lc '%d:%i' "$APPIMAGE") || exit 1
+export GETCOMICSDL_IMAGE_ID
+"$appdir/GetComicsDL" "$@"
+status=$?
+if [ "$status" = 75 ]; then
+  exec "$APPIMAGE" "$@"
+fi
+exit "$status"

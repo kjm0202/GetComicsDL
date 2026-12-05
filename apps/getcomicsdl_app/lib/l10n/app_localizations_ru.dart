@@ -60,6 +60,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get confirm => 'Подтвердить';
 
   @override
+  String get installAndRestart => 'Установить и перезапустить';
+
+  @override
+  String get appUpdateFailed =>
+      'Не удалось обновить приложение. Проверьте права на запись в папку AppImage и повторите попытку.';
+
+  @override
   String get cancel => 'Отмена';
 
   @override

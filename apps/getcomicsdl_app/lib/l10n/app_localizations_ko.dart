@@ -59,6 +59,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get confirm => '확인';
 
   @override
+  String get installAndRestart => '설치 후 재시작';
+
+  @override
+  String get appUpdateFailed =>
+      '업데이트에 실패했습니다. AppImage 폴더에 쓰기 권한이 있는지 확인한 뒤 다시 시도하세요.';
+
+  @override
   String get cancel => '취소';
 
   @override

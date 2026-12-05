@@ -210,6 +210,18 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @installAndRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and restart'**
+  String get installAndRestart;
+
+  /// No description provided for @appUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed. Check that you can write to the AppImage folder and try again.'**
+  String get appUpdateFailed;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

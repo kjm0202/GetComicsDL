@@ -17,6 +17,8 @@
   "openFolderAction": "Apri cartella",
 
   "confirm": "Conferma",
+  "installAndRestart": "Installa e riavvia",
+  "appUpdateFailed": "Aggiornamento non riuscito. Verifica i permessi di scrittura della cartella AppImage e riprova.",
   "cancel": "Annulla",
   "close": "Chiudi",
   "delete": "Elimina",

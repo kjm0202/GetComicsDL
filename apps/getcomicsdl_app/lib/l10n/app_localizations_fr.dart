@@ -60,6 +60,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirm => 'Confirmer';
 
   @override
+  String get installAndRestart => 'Installer et redémarrer';
+
+  @override
+  String get appUpdateFailed =>
+      'La mise à jour a échoué. Vérifiez les droits d’écriture du dossier AppImage et réessayez.';
+
+  @override
   String get cancel => 'Annuler';
 
   @override

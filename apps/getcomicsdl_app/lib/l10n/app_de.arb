@@ -17,6 +17,8 @@
   "openFolderAction": "Ordner öffnen",
 
   "confirm": "Bestätigen",
+  "installAndRestart": "Installieren und neu starten",
+  "appUpdateFailed": "Update fehlgeschlagen. Prüfen Sie die Schreibrechte für den AppImage-Ordner und versuchen Sie es erneut.",
   "cancel": "Abbrechen",
   "close": "Schließen",
   "delete": "Löschen",
